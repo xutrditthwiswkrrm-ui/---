@@ -1,0 +1,3108 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Content Security Policy (CSP) เพื่อความปลอดภัยสูงสุดในการโหลดทรัพยากร -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https:;">
+    <title>สรุปโครงการและงบประมาณรายโครงการ ปีงบประมาณ 2570 - โครงการชลประทานอุตรดิตถ์</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SheetJS (xlsx library for parsing and exporting Excel) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Leaflet CSS & JS for Interactive Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        prompt: ['Prompt', 'sans-serif'],
+                        sarabun: ['Sarabun', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background-color: #0a2a49;
+            color: #aebddf;
+        }
+        .infographic-frame {
+            background: linear-gradient(180deg, #10324f 0%, #0a2238 100%);
+            border: 3px solid #3c73a3;
+        }
+        .header-banner {
+            background: radial-gradient(circle at 50% 25%, #1c4e7a 0%, #0c2740 78%);
+            border-bottom: 3px solid #4880b0;
+        }
+        .text-outline-dark {
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.95);
+        }
+        .table-header-navy {
+            background: linear-gradient(180deg, #173f63 0%, #0d2842 100%);
+            color: #ffffff;
+            border-bottom: 2px solid #5983a8;
+        }
+        .group-bar-teal {
+            background: linear-gradient(90deg, #125c4a 0%, #18755e 55%, #125c4a 100%);
+            color: #ffffff;
+            border-top: 1px solid #45ab92;
+            border-bottom: 1px solid #0a382c;
+        }
+        .subtotal-bar-navy {
+            background-color: #133b5c;
+            color: #ffffff;
+        }
+        .subtotal-bar-teal {
+            background-color: #166652;
+            color: #fde047;
+        }
+        .infographic-table th,
+        .infographic-table td {
+            border-right: 1px solid #9ab0c4;
+            border-bottom: 1px solid #b8c9d9;
+        }
+        .infographic-table th:last-child,
+        .infographic-table td:last-child {
+            border-right: none;
+        }
+        /* สไตล์ตาราง Excel Live Viewer */
+        .excel-grid-table {
+            border-collapse: collapse;
+            font-family: 'Sarabun', 'Prompt', sans-serif;
+        }
+        .excel-grid-table th,
+        .excel-grid-table td {
+            border: 1px solid #cbd5e1;
+        }
+        .excel-col-header {
+            background-color: #f1f5f9;
+            color: #334155;
+            font-weight: 700;
+            text-align: center;
+            user-select: none;
+        }
+        .excel-row-num {
+            background-color: #f1f5f9;
+            color: #475569;
+            font-weight: 600;
+            text-align: center;
+            width: 44px;
+            min-width: 44px;
+            user-select: none;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #64748b;
+            border-radius: 4px;
+        }
+        #uttaraditMap {
+            height: 450px;
+            width: 100%;
+            z-index: 1;
+        }
+        .leaflet-popup-content img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-top: 6px;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+                padding: 0 !important;
+            }
+            .infographic-frame {
+                box-shadow: none !important;
+                border: 2px solid #0d2b45 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen p-2 sm:p-4 lg:p-5">
+
+    <!-- Input ซ่อนสำหรับเลือกรูปภาพหลายรูปใส่ในช่องชื่อโครงการ -->
+    <input type="file" id="publicProjectImageInput" accept="image/*" multiple class="hidden" onchange="handlePublicProjectImageSelected(event)">
+
+    <!-- Top Toolbar -->
+    <div class="max-w-[1680px] mx-auto mb-3 no-print flex flex-wrap items-center justify-between gap-2.5 bg-[#0d2b45] border border-[#3c73a3] p-2.5 sm:p-3 rounded-xl shadow-lg text-white">
+        <div class="flex items-center space-x-3">
+            <div class="w-9 h-9 rounded-full bg-white flex items-center justify-center overflow-hidden shadow border border-amber-400">
+                <img id="toolbarLogoImg" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Emblem_of_the_Royal_Irrigation_Department.svg/960px-Emblem_of_the_Royal_Irrigation_Department.svg.png" alt="Logo" class="w-full h-full object-contain">
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="font-bold text-xs sm:text-sm text-amber-300" id="toolbarTitleText">ระบบติดตามโครงการและงบประมาณ ปีงบประมาณ 2570</span>
+                    <span id="adminStatusBadge" class="text-[11px] px-2 py-0.5 rounded-full font-semibold bg-slate-800 text-slate-300 border border-slate-600">
+                        <i class="fa-solid fa-eye mr-1"></i>โหมดผู้ชม (เพิ่มหลายรูปได้ / ลบรูปเฉพาะแอดมิน)
+                    </span>
+                </div>
+                <p class="text-[11px] text-sky-200" id="toolbarSubtitleText">โครงการชลประทานอุตรดิตถ์ สำนักงานชลประทานที่ 3</p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <!-- Admin Controls -->
+            <label class="admin-only hidden cursor-pointer bg-[#135d4b] hover:bg-[#197a63] border border-emerald-400/50 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition flex items-center space-x-1.5 shadow">
+                <i class="fa-solid fa-file-excel text-sm text-amber-300"></i>
+                <span>นำเข้า Excel </span>
+                <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleFileUpload(event)">
+            </label>
+
+            <button type="button" onclick="openDataEditorModal('general')" class="admin-only hidden bg-sky-700 hover:bg-sky-600 border border-sky-400/40 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition flex items-center space-x-1.5 shadow">
+                <i class="fa-solid fa-pen-to-square text-amber-300"></i>
+                <span>แก้ไขข้อมูลทั้งหน้าเว็บ</span>
+            </button>
+
+            <button type="button" onclick="resetToDefaultData()" class="admin-only hidden bg-rose-800 hover:bg-rose-700 border border-rose-400/40 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition flex items-center space-x-1.5 shadow" title="ล้างข้อมูลที่แก้ไขและกลับเป็นค่าเริ่มต้น">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>รีเซ็ตค่าเริ่มต้น</span>
+            </button>
+
+            <!-- ปุ่มเปิดหน้าเว็บสถานการณ์น้ำ (แก้ไข href เป็นชื่อไฟล์หรือลิงก์หน้าสถานการณ์น้ำของคุณ) -->
+            <a href="index.html" class="bg-[#0284c7] hover:bg-[#0369a1] border border-sky-300/60 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg transition flex items-center space-x-1.5 shadow">
+                <i class="fa-solid fa-water text-sm text-amber-300"></i>
+                <span>สถานการณ์น้ำ</span>
+            </a>
+
+            <!-- ปุ่มเปิดดูตาราง Excel ทันทีโดยไม่ต้องมีไฟล์ Excel -->
+            <button type="button" onclick="openExcelViewerModal()" class="bg-[#107c41] hover:bg-[#159950] border border-emerald-300/60 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg transition flex items-center space-x-1.5 shadow">
+                <i class="fa-solid fa-table-cells text-sm text-amber-300"></i>
+                <span>ดูตาราง Excel</span>
+            </button>
+
+            <!-- Public Controls -->
+            <button type="button" onclick="downloadExcelTemplate()" class="bg-[#163d61] hover:bg-[#1e507d] border border-sky-400/30 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition flex items-center space-x-1.5 shadow">
+                <i class="fa-solid fa-download text-amber-300"></i>
+                <span>ส่งออก / แม่แบบ Excel</span>
+            </button>
+
+            <button type="button" onclick="window.print()" class="bg-amber-500 hover:bg-amber-400 text-[#0d2b45] text-xs font-bold px-3 py-1.5 rounded-lg transition flex items-center space-x-1.5 shadow">
+                <i class="fa-solid fa-print"></i>
+                <span>พิมพ์รายงาน / PDF</span>
+            </button>
+
+            <button type="button" id="btnAdminLogin" onclick="openAdminLoginModal()" class="bg-[#135d4b] hover:bg-[#19755f] border border-emerald-400/40 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition flex items-center space-x-1.5 shadow">
+                <i class="fa-solid fa-lock text-amber-300"></i>
+                <span>เข้าสู่ระบบแอดมิน</span>
+            </button>
+
+            <button type="button" id="btnAdminLogout" onclick="logoutAdmin()" class="hidden bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-medium px-3 py-1.5 rounded-lg transition flex items-center space-x-1.5 shadow border border-amber-400/40">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>ออกจากระบบแอดมิน</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN INFOGRAPHIC BOARD -->
+    <div class="infographic-frame max-w-[1680px] mx-auto rounded-xl shadow-2xl overflow-hidden">
+
+        <!-- HEADER BANNER -->
+        <header class="header-banner px-4 sm:px-7 py-3.5 sm:py-4 relative overflow-hidden">
+            <div class="flex flex-col lg:flex-row items-center justify-between gap-4 relative z-10">
+                <!-- โลโก้กรมชลประทานด้านซ้าย -->
+                <div class="flex items-center gap-3 sm:gap-5">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 bg-white rounded-full p-1.5 shadow-xl border-2 border-amber-300 flex items-center justify-center">
+                        <img id="headerLogoImg" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Emblem_of_the_Royal_Irrigation_Department.svg/960px-Emblem_of_the_Royal_Irrigation_Department.svg.png" alt="โลโก้กรมชลประทาน" class="w-full h-full object-contain">
+                    </div>
+                    <div class="text-center lg:text-left">
+                        <div class="flex items-center justify-center lg:justify-start gap-2">
+                            <h1 id="displayMainTitle" class="text-xl sm:text-3xl lg:text-[34px] font-extrabold text-white tracking-wide text-outline-dark leading-tight">
+                                สรุปโครงการและงบประมาณรายโครงการ ปีงบประมาณ 2570
+                            </h1>
+                            <button type="button" onclick="openDataEditorModal('general')" class="admin-only hidden no-print text-xs bg-amber-400 text-[#0d2b45] font-bold px-2 py-1 rounded shadow hover:bg-amber-300 transition flex-shrink-0" title="แก้ไขหัวข้อและส่วนหัว">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-x-4 gap-y-1 mt-1">
+                            <p id="displaySubTitle" class="text-lg sm:text-2xl font-bold text-[#6ee7b7] text-outline-dark">
+                                โครงการชลประทานอุตรดิตถ์
+                            </p>
+                            <span class="inline-flex items-center gap-1.5 bg-[#081b2d]/85 border border-amber-400/60 text-amber-300 px-3 py-0.5 rounded-full text-xs sm:text-sm font-bold shadow">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                                <span id="displayDate"></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- กรอบภาพอาคารชลประทานด้านขวา -->
+                <div class="hidden sm:flex items-center gap-2.5 flex-shrink-0">
+                    <div class="w-40 h-20 rounded-xl overflow-hidden border-2 border-[#689bc9] shadow-lg relative bg-[#081b2d]">
+                        <img id="displayBannerImage" src="https://static.thairath.co.th/media/dFQROr7oWzulq5Fa6rfg2FD2JqQfrkmK6pocFmuNFneRs9ix9iVgn2vXqYwmXpTZFqx.webp" alt="อาคารชลประทานอุตรดิตถ์" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/320x160/0d2b45/fcd34d?text=RID+UTTARADIT'">
+                        <div id="displayBannerCaption" class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/85 to-transparent px-2 py-0.5 text-[10px] text-amber-300 font-bold text-center">
+                            โครงการชลประทานอุตรดิตถ์
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <main class="p-3 sm:p-4 space-y-3.5">
+
+            <!-- 2-COLUMN BUDGET TABLE GRID -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-3.5 items-stretch">
+
+                <!-- ==================== LEFT COLUMN (6 COLS) ==================== -->
+                <div class="xl:col-span-6 bg-white rounded-lg overflow-hidden shadow-lg border-2 border-[#4880b0] flex flex-col">
+                    <div class="bg-[#0d2b45] text-white px-3 py-1.5 flex items-center justify-between border-b border-[#4880b0] admin-only hidden no-print">
+                        <span class="text-xs text-amber-300 font-semibold"><i class="fa-solid fa-table-columns mr-1.5"></i>ตารางฝั่งซ้าย (กลุ่มงานฝ่ายส่งน้ำฯ)</span>
+                        <button type="button" onclick="openDataEditorModal('left')" class="text-xs bg-[#135d4b] hover:bg-[#197a63] text-amber-300 px-2.5 py-0.5 rounded border border-emerald-400/50 transition flex items-center gap-1">
+                            <i class="fa-solid fa-pen"></i><span>แก้ไข / เพิ่มงานฝั่งซ้าย</span>
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto flex-1">
+                        <table class="w-full text-xs sm:text-[13px] border-collapse infographic-table h-full">
+                            <thead>
+                                <tr class="table-header-navy text-center font-bold">
+                                    <th class="py-2 px-2 w-16"><span data-col="colJob">งาน</span></th>
+                                    <th class="py-2 px-2.5 text-left"><span data-col="colName">ชื่อโครงการ / รูปภาพประกอบ</span></th>
+                                    <th class="py-2 px-2 w-24"><span data-col="colBudget">งบประมาณ</span></th>
+                                    <th class="py-2 px-2 w-24">
+                                        <span data-col="colDisb">เบิกจ่ายสะสม</span><br>
+                                        <span class="text-[10px] font-normal text-sky-200" data-col="colDisbSub">(จากลายมือด้านหน้าสุด)</span>
+                                    </th>
+                                    <th class="py-2 px-2 w-24">
+                                        <span data-col="colRem">ยอดคงเหลือ</span><br>
+                                        <span class="text-[10px] font-normal text-amber-300" data-col="colRemSub">ปัจจุบัน / % คงเหลือ</span>
+                                    </th>
+                                    <th class="py-2 px-2 w-36 text-amber-300"><span data-col="colOp">%การดำเนินงาน</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="leftGroupsTbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ==================== RIGHT COLUMN (6 COLS) ==================== -->
+                <div class="xl:col-span-6 bg-white rounded-lg overflow-hidden shadow-lg border-2 border-[#4880b0] flex flex-col justify-between">
+                    <div>
+                        <div class="bg-[#0d2b45] text-white px-3 py-1.5 flex items-center justify-between border-b border-[#4880b0] admin-only hidden no-print">
+                            <span class="text-xs text-amber-300 font-semibold"><i class="fa-solid fa-table-columns mr-1.5"></i>ตารางฝั่งขวา (กลุ่มงานจัดสรรน้ำฯ / ช่างกล)</span>
+                            <button type="button" onclick="openDataEditorModal('right')" class="text-xs bg-[#135d4b] hover:bg-[#197a63] text-amber-300 px-2.5 py-0.5 rounded border border-emerald-400/50 transition flex items-center gap-1">
+                                <i class="fa-solid fa-pen"></i><span>แก้ไข / เพิ่มงานฝั่งขวา</span>
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto flex-1">
+                            <table class="w-full text-xs sm:text-[13px] border-collapse infographic-table">
+                                <thead>
+                                    <tr class="table-header-navy text-center font-bold">
+                                        <th class="py-2 px-2 w-16"><span data-col="colJob">งาน</span></th>
+                                        <th class="py-2 px-2.5 text-left"><span data-col="colName">ชื่อโครงการ / รูปภาพประกอบ</span></th>
+                                        <th class="py-2 px-2 w-24"><span data-col="colBudget">งบประมาณ</span></th>
+                                        <th class="py-2 px-2 w-24">
+                                            <span data-col="colDisb">เบิกจ่ายสะสม</span><br>
+                                            <span class="text-[10px] font-normal text-sky-200" data-col="colDisbSub">(จากลายมือด้านหน้าสุด)</span>
+                                        </th>
+                                        <th class="py-2 px-2 w-24">
+                                            <span data-col="colRem">ยอดคงเหลือ</span><br>
+                                            <span class="text-[10px] font-normal text-amber-300" data-col="colRemSub">ปัจจุบัน / % คงเหลือ</span>
+                                        </th>
+                                        <th class="py-2 px-2 w-36 text-amber-300"><span data-col="colOp">%การดำเนินงาน</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rightGroupsTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- แถบ "สรุปผลรวมที่ด้านสิ้น" -->
+                    <div class="p-2.5 bg-[#e6eff5] border-t-2 border-[#4880b0] flex flex-wrap items-center justify-between gap-2">
+                        <div id="displayRightSummaryLabel" class="bg-[#0d2b45] text-white font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full shadow border border-[#4880b0]">
+                            สรุปผลรวมที่ด้านสิ้น
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="bg-[#133b5c] text-amber-200 font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full shadow border border-[#4880b0]" id="rightSummaryProgressPill">
+                                %การดำเนินงาน: 0.32%
+                            </div>
+                            <div class="bg-[#125c4a] text-[#fde047] font-extrabold text-sm sm:text-base px-4 py-1.5 rounded-full shadow border border-emerald-400/50" id="rightSummaryBudgetPill">
+                                132,730,700 บาท
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== BOTTOM SUMMARY BAR + DOUGHNUT CHART ==================== -->
+            <div class="bg-[#0d2b45] rounded-xl border-2 border-[#4880b0] p-3 sm:p-4 shadow-xl text-white">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                    <div class="lg:col-span-3 text-center lg:text-left border-b lg:border-b-0 lg:border-r border-[#4880b0] pb-2 lg:pb-0 lg:pr-3">
+                        <div id="displayBottomSummaryTitle" class="text-xl sm:text-2xl font-extrabold text-white tracking-wide">งบประมาณรวมทั้งสิ้น</div>
+                        <div id="displayBottomSummarySub" class="text-xs text-sky-200 mt-0.5">ปีงบประมาณ พ.ศ. 2570 โครงการชลประทานอุตรดิตถ์</div>
+                    </div>
+
+                    <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-center">
+                        <div class="bg-[#133b5c] border border-[#4880b0]/70 rounded-lg p-2.5">
+                            <div class="text-xs sm:text-sm font-bold text-white">งบประมาณ</div>
+                            <div class="text-sm sm:text-lg font-extrabold text-[#fde047] mt-0.5" id="totalBudgetDisplay">132,730,700 บาท</div>
+                        </div>
+                        <div class="bg-[#133b5c] border border-[#4880b0]/70 rounded-lg p-2.5">
+                            <div class="text-xs sm:text-sm font-bold text-white">เบิกจ่ายสะสมรวม (%การดำเนินงาน)</div>
+                            <div class="text-sm sm:text-lg font-extrabold text-[#fde047] mt-0.5" id="totalDisbursedDisplay">430,585.30 บาท (0.32%)</div>
+                        </div>
+                        <div class="bg-[#125c4a] border border-emerald-400/50 rounded-lg p-2.5">
+                            <div class="text-xs sm:text-sm font-bold text-white">ยอดคงเหลือทั้งหมด</div>
+                            <div class="text-sm sm:text-lg font-extrabold text-[#fde047] mt-0.5" id="totalRemainingDisplay">132,300,114.70 บาท (99.68%)</div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-3 flex items-center justify-center lg:justify-end gap-3 border-t lg:border-t-0 lg:border-l border-[#4880b0] pt-2.5 lg:pt-0 lg:pl-3">
+                        <div class="w-24 h-24 flex-shrink-0 relative">
+                            <canvas id="budgetDonutChart"></canvas>
+                        </div>
+                        <div class="text-[11px] space-y-1.5 text-sky-100">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded-sm bg-[#2563eb] inline-block flex-shrink-0"></span>
+                                <span>งบประมาณ</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded-sm bg-[#ef4444] inline-block flex-shrink-0"></span>
+                                <span>เบิกจ่ายสะสม / %การดำเนินงาน</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded-sm bg-[#22c55e] inline-block flex-shrink-0"></span>
+                                <span>ยอดคงเหลือทั้งหมด</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== MAP SECTION (GROUPED BY RESPONSIBLE UNIT) ==================== -->
+            <div class="bg-white rounded-lg overflow-hidden shadow-lg border-2 border-[#4880b0]">
+                <div class="table-header-navy px-4 py-2.5 font-bold text-sm sm:text-base flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center space-x-2 flex-wrap gap-1.5">
+                        <i class="fa-solid fa-map-location-dot text-amber-300 text-lg"></i>
+                        <span id="displayMapTitle">แผนที่พิกัดโครงการแยกตามผู้รับผิดชอบ (ปีงบประมาณ 2570)</span>
+                        <button type="button" onclick="openDataEditorModal('map')" class="admin-only hidden no-print text-xs bg-[#135d4b] hover:bg-[#197a63] text-amber-300 px-2.5 py-0.5 rounded border border-emerald-400/50 transition flex items-center gap-1">
+                            <i class="fa-solid fa-location-dot"></i><span>แก้ไขหมุดแผนที่</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-[#081b2d]/90 p-1 rounded-lg border border-[#4880b0] text-xs">
+                        <span class="text-sky-200 px-1 font-medium hidden sm:inline">มุมมองแผนที่:</span>
+                        <button type="button" onclick="setMapLayer('osm')" id="btnLayerOsm" class="px-2.5 py-1 rounded bg-amber-400 text-[#0d2b45] font-bold transition">Google Maps (ถนน)</button>
+                        <button type="button" onclick="setMapLayer('satellite')" id="btnLayerSat" class="px-2.5 py-1 rounded text-sky-200 hover:text-white font-medium transition">Google ดาวเทียม</button>
+                        <button type="button" onclick="setMapLayer('topo')" id="btnLayerTopo" class="px-2.5 py-1 rounded text-sky-200 hover:text-white font-medium transition">Google ภูมิประเทศ</button>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-[#f4f8fb] space-y-2.5">
+                    <!-- แถบเลือกหมวดหมู่ผู้รับผิดชอบ (กดแล้วล้างหมุดเดิมและแสดงเฉพาะหมวดที่เลือก) -->
+                    <div class="bg-[#0d2b45] text-white p-2.5 rounded-xl border border-[#4880b0] flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5" id="mapCategoryTabs"></div>
+                        <div id="mapActiveCategorySummary" class="text-xs font-bold text-amber-300 bg-[#133b5c] px-3 py-1 rounded-lg border border-amber-400/40"></div>
+                    </div>
+
+                    <!-- ปุ่มลัดโครงการเฉพาะในหมวดที่กำลังแสดง -->
+                    <div class="flex flex-wrap items-center gap-1.5" id="mapLocationPills"></div>
+
+                    <div id="uttaraditMap" class="rounded-lg shadow border border-[#8ba3b8]"></div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- FOOTER BAR -->
+        <footer class="bg-[#081b2d] text-white px-5 py-2.5 border-t-2 border-[#4880b0] flex flex-col sm:flex-row items-center justify-between text-xs sm:text-sm gap-2">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-circle-info text-amber-300"></i>
+                <span class="text-sky-100"><strong class="text-amber-300">หมายเหตุ :</strong> <span id="displayFooterNote">ข้อมูลสรุปโครงการและงบประมาณรายโครงการ ปีงบประมาณ 2570 โครงการชลประทานอุตรดิตถ์</span></span>
+            </div>
+            <div id="displayFooterSlogan" class="text-amber-300 font-bold tracking-wider text-center sm:text-right">
+                “น้ำมั่นคง ชลประทานยั่งยืน เพื่อพัฒนาประเทศ”
+            </div>
+        </footer>
+    </div>
+
+    <!-- ==================== EXCEL LIVE VIEWER MODAL (เข้าดูตาราง Excel ทันทีไม่ต้องมีไฟล์) ==================== -->
+    <div id="excelViewerModal" onclick="closeExcelViewerModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4 hidden no-print">
+        <div onclick="event.stopPropagation()" class="bg-white rounded-xl w-full max-w-[1520px] h-[90vh] flex flex-col shadow-2xl overflow-hidden border-2 border-[#107c41]">
+            <!-- Excel Ribbon / Title Bar -->
+            <div class="bg-[#107c41] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded bg-white text-[#107c41] flex items-center justify-center font-extrabold shadow">
+                        <i class="fa-solid fa-file-excel text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm sm:text-base leading-tight">
+                            สรุปงบประมาณรายโครงการ_ปี2570_อุตรดิตถ์.xlsx - <span class="text-amber-200 font-normal text-xs">ดึงเฉพาะข้อมูลที่ตรงกับหน้าเว็บ</span>
+                        </h3>
+                        <p id="excelViewerMetaText" class="text-[11px] text-emerald-100"></p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="excelSearchInput" oninput="renderExcelViewerGrid()" placeholder="ค้นหาเฉพาะข้อมูลที่ตรงหน้าเว็บ..." class="pl-7 pr-3 py-1 rounded-lg text-xs text-slate-900 bg-white border border-emerald-300 focus:outline-none focus:ring-2 focus:ring-amber-300 w-44 sm:w-64">
+                    </div>
+                    <button type="button" onclick="downloadExcelTemplate()" class="bg-amber-400 hover:bg-amber-300 text-[#0d2b45] text-xs font-bold px-3 py-1.5 rounded-lg shadow transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-download"></i>
+                        <span>ดาวน์โหลดไฟล์ .xlsx</span>
+                    </button>
+                    <button type="button" onclick="closeExcelViewerModal()" class="bg-[#0b5a2f] hover:bg-rose-600 text-white w-8 h-8 rounded-lg flex items-center justify-center text-lg font-bold transition" title="ปิดหน้าต่าง Excel">
+                        &times;
+                    </button>
+                </div>
+            </div>
+
+            <!-- Excel Formula Bar -->
+            <div class="bg-[#f8fafc] border-b border-slate-300 px-3 py-1.5 flex items-center gap-2 text-xs text-slate-700">
+                <span id="excelActiveCellRef" class="font-mono font-bold bg-white border border-slate-300 px-2.5 py-0.5 rounded text-slate-800 min-w-[54px] text-center">A1</span>
+                <span class="font-serif italic font-bold text-[#107c41] px-1">fx</span>
+                <div id="excelFormulaDisplay" class="flex-1 bg-white border border-slate-300 px-2.5 py-0.5 rounded truncate text-slate-800 min-h-[24px]">
+                    คลิกที่ช่องตารางเพื่อดูรายละเอียดข้อมูลที่ตรงกับหน้าเว็บ
+                </div>
+            </div>
+
+            <!-- Excel Grid Canvas -->
+            <div class="flex-1 overflow-auto bg-white custom-scrollbar">
+                <table class="w-full text-xs sm:text-[13px] excel-grid-table text-slate-900">
+                    <thead id="excelViewerThead" class="sticky top-0 z-10 shadow-sm"></thead>
+                    <tbody id="excelViewerTbody"></tbody>
+                </table>
+            </div>
+
+            <!-- Excel Bottom Sheet Tabs & Status Bar -->
+            <div class="bg-[#e2e8f0] border-t border-slate-300 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-1.5">
+                    <button type="button" id="excelSheetTab_budget" onclick="switchExcelSheet('budget')" class="px-3.5 py-1 rounded-t-md font-bold bg-white text-[#107c41] border-t-2 border-x border-[#107c41] shadow-sm transition">
+                        <i class="fa-solid fa-table mr-1"></i>งบประมาณ_2570
+                    </button>
+                    <button type="button" id="excelSheetTab_map" onclick="switchExcelSheet('map')" class="px-3.5 py-1 rounded-t-md font-medium bg-slate-200 hover:bg-slate-100 text-slate-700 border border-slate-300 transition">
+                        <i class="fa-solid fa-map-pin mr-1"></i>พิกัดโครงการ_2570
+                    </button>
+                </div>
+                <div id="excelStatusBar" class="text-slate-700 font-semibold flex flex-wrap items-center gap-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- IMAGE LIGHTBOX GALLERY (สไตล์ Instagram: ไฮไลต์อัลบั้มวงกลม + กริด 3 คอลัมน์ + โหมดดูรูปเดี่ยว) -->
+    <div id="imageLightboxModal" onclick="closeImageLightbox()" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden no-print">
+        <div onclick="event.stopPropagation()" class="bg-[#0d2b45] border-2 border-[#4880b0] rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl flex flex-col h-[90vh] max-h-[90vh]">
+            <div class="px-3 py-2.5 flex items-center justify-between border-b border-[#4880b0] text-white gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <button type="button" id="lightboxBackBtn" onclick="showLightboxGrid()" style="display:none" class="w-8 h-8 rounded-full hover:bg-white/10 items-center justify-center flex-shrink-0" title="กลับไปที่อัลบั้ม">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <span id="lightboxTitle" class="font-bold text-sm text-amber-300 truncate">รูปภาพประกอบโครงการ</span>
+                    <span id="lightboxCounter" class="text-xs bg-[#133b5c] text-sky-200 px-2 py-0.5 rounded-full border border-sky-400/30 flex-shrink-0">1 / 1</span>
+                </div>
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <button type="button" id="lightboxAddBtn" class="text-xs bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-2.5 py-1 rounded-lg border border-emerald-400/40 transition flex items-center gap-1">
+                        <i class="fa-solid fa-plus"></i><span>เพิ่มรูป</span>
+                    </button>
+                    <button type="button" id="lightboxRemoveBtn" class="text-xs bg-rose-700 hover:bg-rose-600 text-white font-semibold px-2.5 py-1 rounded-lg border border-rose-400/40 transition flex items-center gap-1" title="เฉพาะแอดมินเท่านั้นที่ลบรูปได้">
+                        <i class="fa-solid fa-trash-can"></i><span>ลบรูปนี้</span>
+                    </button>
+                    <button type="button" onclick="closeImageLightbox()" class="text-slate-300 hover:text-white text-2xl font-bold leading-none ml-1">&times;</button>
+                </div>
+            </div>
+
+            <!-- ไฮไลต์อัลบั้ม (วงกลม แยกตามวันที่ สร้างอัตโนมัติ) -->
+            <div id="lightboxAlbums" class="px-3 py-3 bg-[#0a2338] border-b border-[#4880b0]/60 flex items-start gap-3.5 overflow-x-auto custom-scrollbar flex-shrink-0"></div>
+
+            <!-- กริดรูป 3 คอลัมน์ -->
+            <div id="lightboxGridView" class="flex-1 overflow-y-auto custom-scrollbar bg-[#081b2d]">
+                <div id="lightboxGrid" class="grid grid-cols-3 gap-0.5"></div>
+            </div>
+
+            <!-- โหมดดูรูปเดี่ยว (แตะรูปในกริด) รองรับปัดซ้าย/ขวา -->
+            <div id="lightboxViewerView" style="display:none" class="flex-1 flex-col bg-[#081b2d] min-h-0" ontouchstart="lbTouchStart(event)" ontouchend="lbTouchEnd(event)">
+                <div class="flex-1 min-h-0 p-3 flex items-center justify-between gap-2">
+                    <button type="button" id="lightboxPrevBtn" onclick="stepLightboxPhoto(-1)" class="w-9 h-9 rounded-full bg-[#133b5c]/90 hover:bg-amber-400 text-white hover:text-[#0d2b45] border border-sky-400/40 flex items-center justify-center transition flex-shrink-0" title="รูปก่อนหน้า">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <div class="flex-1 min-w-0 flex items-center justify-center overflow-hidden">
+                        <div class="relative inline-block">
+                            <img id="lightboxImg" src="" alt="ภาพขยาย" class="max-h-[62vh] max-w-full w-auto rounded-lg object-contain block">
+                            <div class="absolute bottom-2 left-2 bg-black/65 text-amber-200 text-xs font-semibold px-2.5 py-1 rounded-md border border-amber-300/40 flex items-center gap-1.5">
+                                <i class="fa-solid fa-calendar-days"></i>
+                                <span>เพิ่มรูปเมื่อ <span id="lightboxDate">-</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" id="lightboxNextBtn" onclick="stepLightboxPhoto(1)" class="w-9 h-9 rounded-full bg-[#133b5c]/90 hover:bg-amber-400 text-white hover:text-[#0d2b45] border border-sky-400/40 flex items-center justify-center transition flex-shrink-0" title="รูปถัดไป">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+                <div id="lightboxDots" class="pb-3 flex items-center justify-center gap-1.5 min-h-[20px]"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL FOR ADMIN LOGIN (SHA-256) -->
+    <div id="adminLoginModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
+        <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden border-2 border-[#4880b0]">
+            <div class="table-header-navy px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center space-x-2.5">
+                    <div class="w-9 h-9 rounded-lg bg-amber-400/20 border border-amber-400/50 flex items-center justify-center text-amber-300">
+                        <i class="fa-solid fa-shield-halved text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base">เข้าสู่ระบบผู้ดูแลระบบ (Admin)</h3>
+                        <p class="text-[11px] text-sky-200">ตรวจสอบรหัสผ่านด้วยอัลกอริทึม SHA-256</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAdminLoginModal()" class="text-slate-300 hover:text-white text-2xl font-bold leading-none">&times;</button>
+            </div>
+
+            <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="p-6 space-y-4 text-sm">
+                <div>
+                    <label for="adminPasswordInput" class="block text-xs font-bold text-slate-700 mb-1.5">รหัสผ่านแอดมิน</label>
+                    <div class="relative">
+                        <input type="password" id="adminPasswordInput" required autocomplete="current-password" placeholder="กรอกรหัสผ่านแอดมิน..." class="w-full p-2.5 pr-10 border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#0d2b45] focus:border-[#0d2b45] font-medium">
+                        <button type="button" onclick="toggleAdminPasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700" title="แสดง/ซ่อนรหัสผ่าน">
+                            <i id="togglePwdIcon" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                    <p id="adminLoginError" class="text-xs text-rose-600 font-semibold mt-1.5 hidden">
+                        <i class="fa-solid fa-circle-exclamation mr-1"></i>รหัสผ่านแอดมินไม่ถูกต้อง
+                    </p>
+                </div>
+
+                <div class="bg-[#e6eff5] border border-[#9ab0c4] rounded-xl p-3 text-[11px] text-slate-700 space-y-1">
+                    <div><strong class="text-[#0d2b45]">สิทธิ์ผู้ชมทั่วไป:</strong> ดูข้อมูล แผนที่ ดูตาราง Excel พิมพ์รายงาน และเพิ่มรูปประกอบโครงการได้หลายรูป</div>
+                    <div><strong class="text-[#135d4b]">สิทธิ์แอดมิน:</strong> ลบรูปภาพ แก้ไขหัวข้อ ข้อความ งบประมาณ %การดำเนินงาน เพิ่ม/ลบโครงการ และจัดการหมุดแผนที่ได้ทั้งหน้าเว็บ</div>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl font-medium transition">ยกเลิก</button>
+                    <button type="submit" class="px-5 py-2 bg-[#0d2b45] hover:bg-[#163d61] text-amber-300 rounded-xl font-bold shadow transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-key"></i>
+                        <span>ยืนยันตัวตน</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- FULL-PAGE LIVE EDITOR MODAL -->
+    <div id="dataEditorModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4 hidden no-print">
+        <div class="bg-white rounded-2xl w-full max-w-6xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border-2 border-[#4880b0]">
+            <!-- Header -->
+            <div class="table-header-navy px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-pen-to-square text-amber-300 text-xl"></i>
+                    <div>
+                        <h3 class="font-bold text-base sm:text-lg">ตัวจัดการแก้ไขข้อมูลทั้งหน้าเว็บ (Full-Page Live Editor)</h3>
+                        <p class="text-[11px] text-sky-200">แก้ไขหัวข้อ ชื่อหน่วยงาน กลุ่มงาน รายการโครงการ งบประมาณ %การดำเนินงาน และหมุดแผนที่แยกหมวดหมู่ได้ครบทุกส่วน</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeDataEditorModal()" class="text-slate-300 hover:text-white text-2xl font-bold leading-none">&times;</button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="bg-[#0d2b45] px-4 py-2 border-b border-[#4880b0] flex flex-wrap gap-1.5 text-xs">
+                <button type="button" onclick="switchEditorTab('general')" id="edTabBtn_general" class="ed-tab-btn px-3 py-1.5 rounded-lg bg-amber-400 text-[#0d2b45] font-bold transition">
+                    <i class="fa-solid fa-heading mr-1"></i>1. ส่วนหัว / ข้อความ / ท้ายเว็บ
+                </button>
+                <button type="button" onclick="switchEditorTab('left')" id="edTabBtn_left" class="ed-tab-btn px-3 py-1.5 rounded-lg bg-[#163d61] text-white hover:bg-[#1e507d] font-medium transition">
+                    <i class="fa-solid fa-table-list mr-1"></i>2. ตารางกลุ่มงานฝั่งซ้าย
+                </button>
+                <button type="button" onclick="switchEditorTab('right')" id="edTabBtn_right" class="ed-tab-btn px-3 py-1.5 rounded-lg bg-[#163d61] text-white hover:bg-[#1e507d] font-medium transition">
+                    <i class="fa-solid fa-table-list mr-1"></i>3. ตารางกลุ่มงานฝั่งขวา
+                </button>
+                <button type="button" onclick="switchEditorTab('map')" id="edTabBtn_map" class="ed-tab-btn px-3 py-1.5 rounded-lg bg-[#163d61] text-white hover:bg-[#1e507d] font-medium transition">
+                    <i class="fa-solid fa-map-location-dot mr-1"></i>4. หมุดสถานที่แยกหมวดหมู่บนแผนที่
+                </button>
+            </div>
+
+            <!-- Scrollable Body -->
+            <div id="modalScrollBody" class="p-4 sm:p-6 overflow-y-auto flex-1 text-sm custom-scrollbar bg-[#f4f8fb]">
+
+                <!-- TAB 1: ส่วนหัว / ข้อความทั้งหน้าเว็บ -->
+                <div id="edTabPanel_general" class="ed-tab-panel space-y-4">
+                    <div class="bg-white p-4 rounded-xl border border-[#9ab0c4] space-y-3">
+                        <h4 class="font-bold text-[#0d2b45] border-b pb-1.5 flex items-center gap-1.5">
+                            <i class="fa-solid fa-banner text-[#135d4b]"></i>ข้อมูลส่วนหัว (Header Banner) และวันที่รายงาน
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">หัวข้อหลัก (Main Title)</label>
+                                <input type="text" id="edMainTitle" class="w-full p-2 border border-slate-300 rounded-lg font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ชื่อหน่วยงาน / หัวข้อรอง (Subtitle)</label>
+                                <input type="text" id="edSubTitle" class="w-full p-2 border border-slate-300 rounded-lg font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">วันที่อัปเดตข้อมูล (กำหนดเอง คงที่)</label>
+                                <input type="text" id="edReportDate" class="w-full p-2 border border-slate-300 rounded-lg" placeholder="เช่น ข้อมูล ณ วันที่ 20 พฤศจิกายน 2569">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ข้อความใต้รูปภาพมุมขวาบน</label>
+                                <input type="text" id="edBannerCaption" class="w-full p-2 border border-slate-300 rounded-lg">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ลิงก์รูปภาพมุมขวาบน (Image URL)</label>
+                                <input type="url" id="edBannerImage" class="w-full p-2 border border-slate-300 rounded-lg text-xs">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border border-[#9ab0c4] space-y-3">
+                        <h4 class="font-bold text-[#0d2b45] border-b pb-1.5 flex items-center gap-1.5">
+                            <i class="fa-solid fa-font text-[#135d4b]"></i>หัวข้อแถบสรุป แผนที่ และส่วนท้ายเว็บ (Footer)
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ป้ายสรุปมุมขวาล่างตาราง</label>
+                                <input type="text" id="edRightSummaryLabel" class="w-full p-2 border border-slate-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">หัวข้อแถบสรุปรวมด้านล่าง</label>
+                                <input type="text" id="edBottomSummaryTitle" class="w-full p-2 border border-slate-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">คำอธิบายย่อยแถบสรุปรวมด้านล่าง</label>
+                                <input type="text" id="edBottomSummarySub" class="w-full p-2 border border-slate-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">หัวข้อส่วนแผนที่</label>
+                                <input type="text" id="edMapTitle" class="w-full p-2 border border-slate-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">คำขวัญท้ายหน้าเว็บ (Slogan)</label>
+                                <input type="text" id="edFooterSlogan" class="w-full p-2 border border-slate-300 rounded-lg">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ข้อความหมายเหตุด้านล่างสุด</label>
+                                <input type="text" id="edFooterNote" class="w-full p-2 border border-slate-300 rounded-lg">
+                            </div>
+                            <div class="md:col-span-2 mt-2 pt-3 border-t border-slate-200 text-xs font-bold text-[#135d4b]"><i class="fa-solid fa-table-columns mr-1"></i>หัวตาราง (ใช้กับตารางซ้ายและขวา)</div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">หัวคอลัมน์: งาน</label>
+                                <input type="text" id="edColJob" class="w-full p-2 border border-slate-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">หัวคอลัมน์: ชื่อโครงการ / รูปภาพประกอบ</label>
+                                <input type="text" id="edColName" class="w-full p-2 border border-slate-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">หัวคอลัมน์: งบประมาณ</label>
+                                <input type="text" id="edColBudget" class="w-full p-2 border border-slate-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">หัวคอลัมน์: เบิกจ่ายสะสม</label>
+                                <input type="text" id="edColDisb" class="w-full p-2 border border-slate-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ข้อความเล็กใต้ เบิกจ่ายสะสม</label>
+                                <input type="text" id="edColDisbSub" class="w-full p-2 border border-slate-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">หัวคอลัมน์: ยอดคงเหลือ</label>
+                                <input type="text" id="edColRem" class="w-full p-2 border border-slate-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ข้อความเล็กใต้ ยอดคงเหลือ</label>
+                                <input type="text" id="edColRemSub" class="w-full p-2 border border-slate-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">หัวคอลัมน์: %การดำเนินงาน</label>
+                                <input type="text" id="edColOp" class="w-full p-2 border border-slate-300 rounded-lg">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: ตารางกลุ่มงานฝั่งซ้าย -->
+                <div id="edTabPanel_left" class="ed-tab-panel hidden space-y-4">
+                    <div class="flex items-center justify-between bg-white p-3 rounded-xl border border-[#9ab0c4]">
+                        <span class="font-bold text-[#0d2b45]">จัดการกลุ่มงานและรายการโครงการ (ฝั่งซ้าย)</span>
+                        <button type="button" onclick="addEditorGroup('left')" class="bg-[#135d4b] hover:bg-[#197a63] text-amber-300 text-xs font-bold px-3 py-1.5 rounded-lg shadow">
+                            <i class="fa-solid fa-folder-plus mr-1"></i>เพิ่มกลุ่มงานใหม่ (ฝั่งซ้าย)
+                        </button>
+                    </div>
+                    <div id="editorLeftGroupsList" class="space-y-4"></div>
+                </div>
+
+                <!-- TAB 3: ตารางกลุ่มงานฝั่งขวา -->
+                <div id="edTabPanel_right" class="ed-tab-panel hidden space-y-4">
+                    <div class="flex items-center justify-between bg-white p-3 rounded-xl border border-[#9ab0c4]">
+                        <span class="font-bold text-[#0d2b45]">จัดการกลุ่มงานและรายการโครงการ (ฝั่งขวา)</span>
+                        <button type="button" onclick="addEditorGroup('right')" class="bg-[#135d4b] hover:bg-[#197a63] text-amber-300 text-xs font-bold px-3 py-1.5 rounded-lg shadow">
+                            <i class="fa-solid fa-folder-plus mr-1"></i>เพิ่มกลุ่มงานใหม่ (ฝั่งขวา)
+                        </button>
+                    </div>
+                    <div id="editorRightGroupsList" class="space-y-4"></div>
+                </div>
+
+                <!-- TAB 4: หมุดสถานที่แยกหมวดหมู่บนแผนที่ -->
+                <div id="edTabPanel_map" class="ed-tab-panel hidden space-y-4">
+                    <div class="flex items-center justify-between bg-white p-3 rounded-xl border border-[#9ab0c4]">
+                        <span class="font-bold text-[#0d2b45]">จัดการหมุดสถานที่แยกหมวดหมู่ผู้รับผิดชอบ (จน., สบ.1, สบ.2, สบ.3, ชก.)</span>
+                        <button type="button" onclick="addEditorMapPin()" class="bg-[#135d4b] hover:bg-[#197a63] text-amber-300 text-xs font-bold px-3 py-1.5 rounded-lg shadow">
+                            <i class="fa-solid fa-map-pin mr-1"></i>เพิ่มหมุดสถานที่ใหม่
+                        </button>
+                    </div>
+                    <div id="editorMapPinsList" class="space-y-3"></div>
+                </div>
+
+            </div>
+
+            <!-- Footer Buttons -->
+            <div class="bg-slate-100 px-6 py-3 border-t border-slate-300 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs text-slate-600"><i class="fa-solid fa-circle-info text-[#135d4b] mr-1"></i>สามารถพิมพ์กำหนดค่า %การดำเนินงาน เองได้ในแต่ละรายการ และคำนวณยอดรวมให้อัตโนมัติ</span>
+                <div class="flex items-center space-x-3">
+                    <button type="button" onclick="closeDataEditorModal()" class="px-4 py-2 bg-slate-300 hover:bg-slate-400 text-slate-800 rounded-lg font-medium transition">ยกเลิก</button>
+                    <button type="button" onclick="saveModalDataChanges()" class="px-5 py-2 bg-[#0d2b45] hover:bg-[#163d61] text-amber-300 rounded-lg font-bold shadow transition">
+                        <i class="fa-solid fa-floppy-disk mr-1.5"></i>บันทึกการเปลี่ยนแปลงทั้งหมด
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- CLOUD SYNC (FIREBASE REALTIME DATABASE) ---
+        const FIREBASE_DB_URL = "https://uttaradit-water-default-rtdb.asia-southeast1.firebasedatabase.app/";
+
+        // --- ADMIN AUTHENTICATION (SHA-256 HASH) ---
+        const EFFECTIVE_ADMIN_HASH = "e5fe57febf74679508776ab5da1e235051ff7e1553ff56babb3c782e8b735535";
+        const ADMIN_SESSION_KEY = "uttaradit_admin_session_hash";
+
+        // --- STRICT WEB SCHEMA / EXACT MATCHING RULES ---
+        const BUDGET_WEB_COLUMNS = Object.freeze([
+            "ลำดับ",
+            "กลุ่มงาน / ฝ่ายรับผิดชอบ",
+            "งาน",
+            "ชื่อโครงการ",
+            "งบประมาณ (บาท)",
+            "เบิกจ่ายสะสม (บาท)",
+            "ยอดคงเหลือ (บาท)",
+            "%การดำเนินงาน"
+        ]);
+
+        const MAP_WEB_COLUMNS = Object.freeze([
+            "ลำดับ",
+            "ผู้รับผิดชอบ",
+            "ชื่อย่อโครงการ",
+            "ชื่อโครงการเต็ม",
+            "ที่ตั้ง / รายละเอียด",
+            "งบประมาณ (บาท)",
+            "ละติจูด (Lat)",
+            "ลองจิจูด (Lng)"
+        ]);
+
+        const ALLOWED_PAGE_META_KEYS = Object.freeze([
+            "mainTitle",
+            "subTitle",
+            "bannerImage",
+            "bannerCaption",
+            "rightSummaryLabel",
+            "bottomSummaryTitle",
+            "bottomSummarySub",
+            "mapTitle",
+            "footerNote",
+            "footerSlogan",
+            "colJob",
+            "colName",
+            "colBudget",
+            "colDisb",
+            "colDisbSub",
+            "colRem",
+            "colRemSub",
+            "colOp"
+        ]);
+
+        function normalizeMatchText(str) {
+            return String(str || "")
+                .replace(/\s+/g, " ")
+                .replace(/[()[\]]/g, "")
+                .trim()
+                .toLowerCase();
+        }
+
+        function sanitizePageMeta(rawMeta) {
+            const base = { ...defaultBudgetData.pageMeta };
+            if (!rawMeta || typeof rawMeta !== "object") return base;
+            ALLOWED_PAGE_META_KEYS.forEach(key => {
+                if (typeof rawMeta[key] === "string" && rawMeta[key].trim() !== "") {
+                    base[key] = rawMeta[key].trim();
+                }
+            });
+            return base;
+        }
+
+        function isMatchingWebProjectItem(candidate, rawGroupTitle, rawName, rawJob) {
+            const normItemName = normalizeMatchText(candidate.name);
+            const normInputName = normalizeMatchText(rawName);
+            if (!normItemName || !normInputName) return false;
+
+            const exactOrContainedName =
+                normItemName === normInputName ||
+                (normInputName.length >= 12 && normItemName.includes(normInputName)) ||
+                (normItemName.length >= 12 && normInputName.includes(normItemName));
+
+            if (!exactOrContainedName) return false;
+
+            if (rawJob && candidate.job) {
+                const normItemJob = normalizeMatchText(candidate.job);
+                const normInputJob = normalizeMatchText(rawJob);
+                if (normInputJob && normItemJob !== normInputJob) {
+                    return false;
+                }
+            }
+
+            if (rawGroupTitle) {
+                const normGroup = normalizeMatchText(rawGroupTitle);
+                const knownPrefixes = ["สบ.1", "สบ.2", "สบ.3", "จน.", "ชก."];
+                const matchedPrefix = knownPrefixes.find(p => normGroup.includes(p));
+                if (matchedPrefix && !normItemName.includes(matchedPrefix)) {
+                    // อนุญาตถ้าชื่อโครงการตรงชัดเจน
+                }
+            }
+
+            return true;
+        }
+
+        async function sha256Hex(text) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(text);
+            const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+
+        function isAdminAuthenticated() {
+            return sessionStorage.getItem(ADMIN_SESSION_KEY) === EFFECTIVE_ADMIN_HASH;
+        }
+
+        function applyAdminPermissionsUI() {
+            const authed = isAdminAuthenticated();
+            document.querySelectorAll(".admin-only").forEach(el => {
+                if (authed) {
+                    el.classList.remove("hidden");
+                } else {
+                    el.classList.add("hidden");
+                }
+            });
+
+            const btnLogin = document.getElementById("btnAdminLogin");
+            const btnLogout = document.getElementById("btnAdminLogout");
+            const badge = document.getElementById("adminStatusBadge");
+
+            if (btnLogin && btnLogout) {
+                if (authed) {
+                    btnLogin.classList.add("hidden");
+                    btnLogout.classList.remove("hidden");
+                } else {
+                    btnLogin.classList.remove("hidden");
+                    btnLogout.classList.add("hidden");
+                }
+            }
+
+            if (badge) {
+                if (authed) {
+                    badge.className = "text-[11px] px-2 py-0.5 rounded-full font-semibold bg-[#135d4b] text-amber-300 border border-emerald-400/50";
+                    badge.innerHTML = '<i class="fa-solid fa-user-shield mr-1"></i>โหมดแอดมิน (เพิ่ม/ลบรูปและแก้ไขได้ทั้งหน้าเว็บ)';
+                } else {
+                    badge.className = "text-[11px] px-2 py-0.5 rounded-full font-semibold bg-slate-800 text-slate-300 border border-slate-600";
+                    badge.innerHTML = '<i class="fa-solid fa-eye mr-1"></i>โหมดผู้ชม (เพิ่มหลายรูปได้ / ลบรูปเฉพาะแอดมิน)';
+                }
+            }
+
+            if (!authed) {
+                closeDataEditorModal();
+            }
+            refreshLightboxAdminControls();
+        }
+
+        function requireAdmin(actionCallback) {
+            if (isAdminAuthenticated()) {
+                actionCallback();
+                return true;
+            }
+            openAdminLoginModal();
+            showToast("เฉพาะแอดมินเท่านั้นที่สามารถดำเนินการส่วนนี้ได้ กรุณาเข้าสู่ระบบแอดมิน", "warn");
+            return false;
+        }
+
+        function openAdminLoginModal() {
+            const modal = document.getElementById("adminLoginModal");
+            const input = document.getElementById("adminPasswordInput");
+            const err = document.getElementById("adminLoginError");
+            if (err) err.classList.add("hidden");
+            if (input) {
+                input.type = "password";
+                input.value = "";
+            }
+            const icon = document.getElementById("togglePwdIcon");
+            if (icon) icon.className = "fa-solid fa-eye";
+            if (modal) {
+                modal.classList.remove("hidden");
+                setTimeout(() => input && input.focus(), 50);
+            }
+        }
+
+        function closeAdminLoginModal() {
+            const modal = document.getElementById("adminLoginModal");
+            if (modal) modal.classList.add("hidden");
+        }
+
+        function toggleAdminPasswordVisibility() {
+            const input = document.getElementById("adminPasswordInput");
+            const icon = document.getElementById("togglePwdIcon");
+            if (!input || !icon) return;
+            if (input.type === "password") {
+                input.type = "text";
+                icon.className = "fa-solid fa-eye-slash";
+            } else {
+                input.type = "password";
+                icon.className = "fa-solid fa-eye";
+            }
+        }
+
+        async function handleAdminLogin(event) {
+            event.preventDefault();
+            const input = document.getElementById("adminPasswordInput");
+            const err = document.getElementById("adminLoginError");
+            const pwd = input ? input.value.trim() : "";
+            if (!pwd) return;
+
+            const digest = await sha256Hex(pwd);
+            if (digest === EFFECTIVE_ADMIN_HASH) {
+                sessionStorage.setItem(ADMIN_SESSION_KEY, digest);
+                if (err) err.classList.add("hidden");
+                closeAdminLoginModal();
+                applyAdminPermissionsUI();
+                showToast("เข้าสู่ระบบแอดมินสำเร็จ สามารถลบรูปและแก้ไขข้อมูลได้แล้ว");
+            } else {
+                if (err) err.classList.remove("hidden");
+                if (input) {
+                    input.select();
+                    input.focus();
+                }
+            }
+        }
+
+        function logoutAdmin() {
+            sessionStorage.removeItem(ADMIN_SESSION_KEY);
+            applyAdminPermissionsUI();
+            showToast("ออกจากระบบแอดมินเรียบร้อยแล้ว");
+        }
+
+        function escapeHTML(str) {
+            if (typeof str !== 'string') return String(str);
+            return str.replace(/[&<>'"]/g,
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+
+        function sanitizeImageUrl(url) {
+            const raw = String(url || "").trim();
+            if (!raw) return "";
+            if (/^https?:\/\//i.test(raw) || /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(raw)) {
+                return raw;
+            }
+            return "";
+        }
+
+        function getItemImages(item) {
+            if (!item) return [];
+            const list = [];
+            if (Array.isArray(item.images)) {
+                item.images.forEach(u => {
+                    const safe = sanitizeImageUrl(u);
+                    if (safe) list.push(safe);
+                });
+            }
+            if (list.length === 0 && item.image) {
+                const safeLegacy = sanitizeImageUrl(item.image);
+                if (safeLegacy) list.push(safeLegacy);
+            }
+            return list;
+        }
+
+        // วันที่เพิ่มรูป เก็บเป็นอาเรย์ขนาน item.imageDates (ลำดับตรงกับ item.images)
+        function getItemImageDates(item) {
+            if (!item) return [];
+            const raw = Array.isArray(item.images) ? item.images : [];
+            const dates = Array.isArray(item.imageDates) ? item.imageDates : [];
+            const out = [];
+            raw.forEach((u, i) => {
+                if (sanitizeImageUrl(u)) out.push(typeof dates[i] === "string" ? dates[i] : "");
+            });
+            if (out.length === 0 && item.image && sanitizeImageUrl(item.image)) out.push("");
+            return out;
+        }
+
+        function formatPhotoDate(iso) {
+            if (!iso) return "ไม่ระบุวันที่";
+            const d = new Date(iso);
+            if (isNaN(d.getTime())) return "ไม่ระบุวันที่";
+            const dd = String(d.getDate()).padStart(2, "0");
+            const mm = String(d.getMonth() + 1).padStart(2, "0");
+            return `${dd}/${mm}/${d.getFullYear() + 543}`;
+        }
+
+        function setItemImages(item, imgArray, dateArray) {
+            const srcDates = Array.isArray(dateArray) ? dateArray : [];
+            const cleaned = [];
+            const cleanedDates = [];
+            (imgArray || []).forEach((u, i) => {
+                const safe = sanitizeImageUrl(u);
+                if (safe) {
+                    cleaned.push(safe);
+                    cleanedDates.push(typeof srcDates[i] === "string" ? srcDates[i] : "");
+                }
+            });
+            item.images = cleaned;
+            item.imageDates = cleanedDates;
+            item.image = cleaned[0] || "";
+        }
+
+        // พิกัดจากไฟล์ "พิกัด 70.xlsx" จัดหมวดหมู่ตามผู้รับผิดชอบ (จน., สบ.1, สบ.2, สบ.3, ชก.)
+        const defaultMapLocations = [
+            {
+                order: 1,
+                category: "จน.",
+                short: "1. สถานีสูบน้ำบ้านวังโป่ง",
+                name: "(241) สถานีสูบน้ำด้วยไฟฟ้าพร้อมระบบส่งน้ำบ้านวังโป่ง โครงการชลประทานอุตรดิตถ์ - [ 4849 ]",
+                address: "บ้านวังโป่ง ต.ผักขวง อ.ทองแสนขัน จ.อุตรดิตถ์ (งบปี 2570: 100,000,000 บาท)",
+                budget: 100000000,
+                lat: 17.53035,
+                lng: 100.41123,
+                color: "#004282",
+                iconClass: "fa-water",
+                image: "https://static.thairath.co.th/media/dFQROr7oWzulq5Fa6rfg2FD2JqQfrkmK6pocFmuNFneRs9ix9iVgn2vXqYwmXpTZFqx.webp"
+            },
+            {
+                order: 2,
+                category: "จน.",
+                short: "2. ทางลำเลียงใหญ่ 16.27 กม.",
+                name: "(1.34) บำรุงรักษาทางลำเลียงใหญ่ โครงการชลประทานอุตรดิตถ์ ระยะทาง 16.27 กิโลเมตร - [ 1072 ]",
+                address: "งิ้วงาม ต.งิ้วงาม อ.เมืองอุตรดิตถ์ จ.อุตรดิตถ์ (งบปี 2570: 2,120,000 บาท)",
+                budget: 2120000,
+                lat: 17.6704,
+                lng: 100.1677,
+                color: "#004282",
+                iconClass: "fa-road",
+                image: "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TKzOZYsmLR6OOQCAiQ0lKpxItcCqySWQH0Th3vDw_tQRMftSOilXuoyO1s2W3CHVpwF5MX_YrpDSMN5FNAByDUgZuZdpo2McWqPeqDckMTTSZUhG9An1_DqVAzwT1uUW1255F14w=s1360-w1360-h1020-rw"
+            },
+            {
+                order: 3,
+                category: "จน.",
+                short: "3. ซ่อมแซมและบำรุงรักษาฯ",
+                name: "(1.635) ซ่อมแซมและบำรุงรักษาโครงการชลประทาน โครงการชลประทานอุตรดิตถ์ - [ 1868 ]",
+                address: "ต.งิ้วงาม อ.เมืองอุตรดิตถ์ จ.อุตรดิตถ์ (งบปี 2570: 7,670,000 บาท)",
+                budget: 7670000,
+                lat: 17.669948,
+                lng: 100.167479,
+                color: "#004282",
+                iconClass: "fa-building",
+                image: "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TKzOZYsmLR6OOQCAiQ0lKpxItcCqySWQH0Th3vDw_tQRMftSOilXuoyO1s2W3CHVpwF5MX_YrpDSMN5FNAByDUgZuZdpo2McWqPeqDckMTTSZUhG9An1_DqVAzwT1uUW1255F14w=s1360-w1360-h1020-rw"
+            },
+            {
+                order: 4,
+                category: "จน.",
+                short: "4. ซ่อมแซมตามข้อเสนอเกษตรกร",
+                name: "(1.700) ซ่อมแซมบำรุงรักษาระบบชลประทาน ตามข้อเสนอของเกษตรกรผู้ใช้น้ำชลประทาน - [ 1933 ]",
+                address: "ต.งิ้วงาม อ.เมืองอุตรดิตถ์ จ.อุตรดิตถ์ (งบปี 2570: 1,000,000 บาท)",
+                budget: 1000000,
+                lat: 17.6701,
+                lng: 100.1677,
+                color: "#004282",
+                iconClass: "fa-users",
+                image: "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TKzOZYsmLR6OOQCAiQ0lKpxItcCqySWQH0Th3vDw_tQRMftSOilXuoyO1s2W3CHVpwF5MX_YrpDSMN5FNAByDUgZuZdpo2McWqPeqDckMTTSZUhG9An1_DqVAzwT1uUW1255F14w=s1360-w1360-h1020-rw"
+            },
+            {
+                order: 6,
+                category: "จน.",
+                short: "6. บริหารการส่งน้ำ 25,790 ไร่",
+                name: "(1.2703) บริหารการส่งน้ำ โครงการชลประทานอุตรดิตถ์ พื้นที่ชลประทาน 25,790 ไร่ - [ 3936 ]",
+                address: "ต.งิ้วงาม อ.เมืองอุตรดิตถ์ จ.อุตรดิตถ์ (งบปี 2570: 572,000 บาท)",
+                budget: 572000,
+                lat: 17.670364,
+                lng: 100.167691,
+                color: "#004282",
+                iconClass: "fa-droplet",
+                image: "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TKzOZYsmLR6OOQCAiQ0lKpxItcCqySWQH0Th3vDw_tQRMftSOilXuoyO1s2W3CHVpwF5MX_YrpDSMN5FNAByDUgZuZdpo2McWqPeqDckMTTSZUhG9An1_DqVAzwT1uUW1255F14w=s1360-w1360-h1020-rw"
+            },
+            {
+                order: 7,
+                category: "จน.",
+                short: "7. บำรุงรักษาคลองส่งน้ำ 196 กม.",
+                name: "(1.2717) บำรุงรักษาคลองส่งน้ำ ระยะทาง 196 กิโลเมตร โครงการชลประทานอุตรดิตถ์ - [ 3950 ]",
+                address: "ต.งิ้วงาม อ.เมืองอุตรดิตถ์ จ.อุตรดิตถ์ (งบปี 2570: 1,330,000 บาท)",
+                budget: 1330000,
+                lat: 17.669948,
+                lng: 100.167479,
+                color: "#004282",
+                iconClass: "fa-water",
+                image: "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TKzOZYsmLR6OOQCAiQ0lKpxItcCqySWQH0Th3vDw_tQRMftSOilXuoyO1s2W3CHVpwF5MX_YrpDSMN5FNAByDUgZuZdpo2McWqPeqDckMTTSZUhG9An1_DqVAzwT1uUW1255F14w=s1360-w1360-h1020-rw"
+            },
+            {
+                order: 8,
+                category: "จน.",
+                short: "8. บำรุงรักษาหัวงาน 612 ไร่",
+                name: "(1.2722) บำรุงรักษาหัวงาน พื้นที่ 612 ไร่ โครงการชลประทานอุตรดิตถ์ - [ 3955 ]",
+                address: "จ.อุตรดิตถ์ (งบปี 2570: 1,388,700 บาท)",
+                budget: 1388700,
+                lat: 17.669948,
+                lng: 100.167479,
+                color: "#004282",
+                iconClass: "fa-dam",
+                image: "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TKzOZYsmLR6OOQCAiQ0lKpxItcCqySWQH0Th3vDw_tQRMftSOilXuoyO1s2W3CHVpwF5MX_YrpDSMN5FNAByDUgZuZdpo2McWqPeqDckMTTSZUhG9An1_DqVAzwT1uUW1255F14w=s1360-w1360-h1020-rw"
+            },
+            {
+                order: 5,
+                category: "สบ.1",
+                short: "5. ป้องกันตลิ่งฝายห้วยรีใหญ่",
+                name: "(1.723) ซ่อมแซมอาคารป้องกันตลิ่งฝายห้วยรีใหญ่ โครงการชลประทานอุตรดิตถ์ - [ 1956 ]",
+                address: "ต.น้ำหมัน อ.ท่าปลา จ.อุตรดิตถ์ (งบปี 2570: 2,300,000 บาท)",
+                budget: 2300000,
+                lat: 17.863,
+                lng: 100.2521,
+                color: "#0d9488",
+                iconClass: "fa-shield-halved",
+                image: "https://www.dailynews.co.th/wp-content/uploads/2024/10/111-111.jpg"
+            },
+            {
+                order: 9,
+                category: "สบ.1",
+                short: "9. ปรับปรุงฝายห้วยหินแดง",
+                name: "(1.59) ปรับปรุงระบบส่งน้ำฝายห้วยหินแดง (ลุ่มน้ำห้วยขุนฝาง อันเนื่องมาจากพระราชดำริ) - [ 1292 ]",
+                address: "ต.ขุนฝาง อ.เมืองอุตรดิตถ์ จ.อุตรดิตถ์ (งบปี 2570: 9,000,000 บาท)",
+                budget: 9000000,
+                lat: 17.7948,
+                lng: 100.2105,
+                color: "#0d9488",
+                iconClass: "fa-droplet",
+                image: "https://scontent.fphs4-1.fna.fbcdn.net/v/t39.30808-6/515245918_24345736385031408_6452824816231157147_n.jpg?stp=dst-jpg_tt6&cstp=mx800x600&ctp=s800x600&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=BOSdU1WT880Q7kNvwH7wAuA&_nc_oc=AdrcmMMT7krTUyy4j3vxwyZdmwPUPEiZDTXQzxDna24ciY6R5t5G-nKp93HAmS4kFGSeu27pGtRur8KVdXtFYHkt&_nc_zt=23&_nc_ht=scontent.fphs4-1.fna&_nc_gid=qCr80C5vPxQZ7_qid2y7bA&_nc_ss=7b2a8&oh=00_AQSPMZN__gc_ylF74K51H83zxaJ474H40qoE0pZc-MszwA&oe=6AFA2CF4"
+            },
+            {
+                order: 10,
+                category: "สบ.1",
+                short: "10. ขุดลอกน้ำริด ช่วง 1 (ฝายน้ำริด)",
+                name: "(1.435) ขุดลอกตะกอนดินคลองส่งน้ำสายใหญ่ น้ำริด ช่วง 1 (ฝายน้ำริด) ระยะ 2 - [ 1668 ]",
+                address: "ต.บ้านด่านนาขาม อ.เมืองอุตรดิตถ์ จ.อุตรดิตถ์ (งบปี 2570: 900,000 บาท)",
+                budget: 900000,
+                lat: 17.7354,
+                lng: 100.12554,
+                color: "#0d9488",
+                iconClass: "fa-water",
+                image: "https://scontent.fphs4-1.fna.fbcdn.net/v/t39.30808-6/515245918_24345736385031408_6452824816231157147_n.jpg?stp=dst-jpg_tt6&cstp=mx800x600&ctp=s800x600&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=BOSdU1WT880Q7kNvwH7wAuA&_nc_oc=AdrcmMMT7krTUyy4j3vxwyZdmwPUPEiZDTXQzxDna24ciY6R5t5G-nKp93HAmS4kFGSeu27pGtRur8KVdXtFYHkt&_nc_zt=23&_nc_ht=scontent.fphs4-1.fna&_nc_gid=qCr80C5vPxQZ7_qid2y7bA&_nc_ss=7b2a8&oh=00_AQSPMZN__gc_ylF74K51H83zxaJ474H40qoE0pZc-MszwA&oe=6AFA2CF4"
+            },
+            {
+                order: 11,
+                category: "สบ.1",
+                short: "11. ขุดลอกน้ำริด ช่วง 2 (ฝายป่าไร่)",
+                name: "(1.436) ขุดลอกตะกอนดินคลองส่งน้ำสายใหญ่ น้ำริด ช่วง 2 (ฝายป่าไร่) - [ 1669 ]",
+                address: "ต.น้ำริด อ.เมืองอุตรดิตถ์ จ.อุตรดิตถ์ (งบปี 2570: 1,250,000 บาท)",
+                budget: 1250000,
+                lat: 17.69598,
+                lng: 100.10997,
+                color: "#0d9488",
+                iconClass: "fa-water",
+                image: "https://scontent.fphs4-1.fna.fbcdn.net/v/t39.30808-6/515245918_24345736385031408_6452824816231157147_n.jpg?stp=dst-jpg_tt6&cstp=mx800x600&ctp=s800x600&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=BOSdU1WT880Q7kNvwH7wAuA&_nc_oc=AdrcmMMT7krTUyy4j3vxwyZdmwPUPEiZDTXQzxDna24ciY6R5t5G-nKp93HAmS4kFGSeu27pGtRur8KVdXtFYHkt&_nc_zt=23&_nc_ht=scontent.fphs4-1.fna&_nc_gid=qCr80C5vPxQZ7_qid2y7bA&_nc_ss=7b2a8&oh=00_AQSPMZN__gc_ylF74K51H83zxaJ474H40qoE0pZc-MszwA&oe=6AFA2CF4"
+            },
+            {
+                order: 12,
+                category: "สบ.2",
+                short: "12. ซ่อมแซมคูส่งน้ำ 8ซ ฝายน้ำปาด",
+                name: "(1.683) ซ่อมแซมคูส่งน้ำที่ 8ซ คลองส่งน้ำสายใหญ่ฝายน้ำปาด โครงการชลประทานอุตรดิตถ์ - [ 1916 ]",
+                address: "ต.ฟากท่า อ.ฟากท่า จ.อุตรดิตถ์ (งบปี 2570: 1,000,000 บาท)",
+                budget: 1000000,
+                lat: 18.031278,
+                lng: 100.901567,
+                color: "#0284c7",
+                iconClass: "fa-droplet",
+                image: "https://scontent.fphs4-1.fna.fbcdn.net/v/t39.30808-6/518407597_1155245839970163_5025293060174320770_n.jpg?stp=dst-jpg_tt6&cstp=mx1134x1134&ctp=s1134x1134&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=lYDWk8n8h8MQ7kNvwFbQmkf&_nc_oc=Adp53idhvncYOkygU4i-SGx9-J9CKilKb2BkPTyqY7T6VnmOd1HwMBOn2YXqwhOUKxsiic1OYc7d3xfvpD2GmJX_&_nc_zt=23&_nc_ht=scontent.fphs4-1.fna&_nc_gid=A5FOLLm9Spba4N2QnK9NuQ&_nc_ss=7b2a8&oh=00_AQS9PIummnkvU6xQSTtyHnqT0MqxcRCkgOHWRtW8U88ucw&oe=6AFA16B5"
+            },
+            {
+                order: 13,
+                category: "สบ.3",
+                short: "13. ท่อลอดคลองซอย 8 ขวา คลองตรอน",
+                name: "(1.710) ซ่อมแซมอาคารท่อลอดคลองซอย 8 ขวา ฝายคลองตรอน โครงการชลประทานอุตรดิตถ์ - [ 1943 ]",
+                address: "ต.บ่อทอง อ.ทองแสนขัน จ.อุตรดิตถ์ (งบปี 2570: 2,000,000 บาท)",
+                budget: 2000000,
+                lat: 17.42172,
+                lng: 100.322,
+                color: "#7c3aed",
+                iconClass: "fa-droplet",
+                image: "https://scontent.fphs4-1.fna.fbcdn.net/v/t39.30808-6/518407597_1155245839970163_5025293060174320770_n.jpg?stp=dst-jpg_tt6&cstp=mx1134x1134&ctp=s1134x1134&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=lYDWk8n8h8MQ7kNvwFbQmkf&_nc_oc=Adp53idhvncYOkygU4i-SGx9-J9CKilKb2BkPTyqY7T6VnmOd1HwMBOn2YXqwhOUKxsiic1OYc7d3xfvpD2GmJX_&_nc_zt=23&_nc_ht=scontent.fphs4-1.fna&_nc_gid=A5FOLLm9Spba4N2QnK9NuQ&_nc_ss=7b2a8&oh=00_AQS9PIummnkvU6xQSTtyHnqT0MqxcRCkgOHWRtW8U88ucw&oe=6AFA16B5"
+            },
+            {
+                order: 14,
+                category: "สบ.3",
+                short: "14. ขุดลอกคลองสายใหญ่ คลองตรอน",
+                name: "(1.437) ขุดลอกตะกอนดินและกำจัดวัชพืช คลองส่งน้ำสายใหญ่ ฝายคลองตรอน - [ 1670 ]",
+                address: "ต.น้ำไคร้ อ.น้ำปาด จ.อุตรดิตถ์ (งบปี 2570: 450,000 บาท)",
+                budget: 450000,
+                lat: 17.56886,
+                lng: 100.44742,
+                color: "#7c3aed",
+                iconClass: "fa-water",
+                image: "https://scontent.fphs4-1.fna.fbcdn.net/v/t39.30808-6/518407597_1155245839970163_5025293060174320770_n.jpg?stp=dst-jpg_tt6&cstp=mx1134x1134&ctp=s1134x1134&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=lYDWk8n8h8MQ7kNvwFbQmkf&_nc_oc=Adp53idhvncYOkygU4i-SGx9-J9CKilKb2BkPTyqY7T6VnmOd1HwMBOn2YXqwhOUKxsiic1OYc7d3xfvpD2GmJX_&_nc_zt=23&_nc_ht=scontent.fphs4-1.fna&_nc_gid=A5FOLLm9Spba4N2QnK9NuQ&_nc_ss=7b2a8&oh=00_AQS9PIummnkvU6xQSTtyHnqT0MqxcRCkgOHWRtW8U88ucw&oe=6AFA16B5"
+            },
+            {
+                order: 15,
+                category: "สบ.3",
+                short: "15. คูส่งน้ำ 08 คลองซอย 7 ขวา",
+                name: "(1.682) ซ่อมแซมคูส่งน้ำ 08 คลองซอย 7 ขวา ฝายคลองตรอน โครงการชลประทานอุตรดิตถ์ - [ 1915 ]",
+                address: "ต.บ่อทอง อ.ทองแสนขัน จ.อุตรดิตถ์ (งบปี 2570: 1,100,000 บาท)",
+                budget: 1100000,
+                lat: 17.4475,
+                lng: 100.3168,
+                color: "#7c3aed",
+                iconClass: "fa-droplet",
+                image: "https://scontent.fphs4-1.fna.fbcdn.net/v/t39.30808-6/518407597_1155245839970163_5025293060174320770_n.jpg?stp=dst-jpg_tt6&cstp=mx1134x1134&ctp=s1134x1134&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=lYDWk8n8h8MQ7kNvwFbQmkf&_nc_oc=Adp53idhvncYOkygU4i-SGx9-J9CKilKb2BkPTyqY7T6VnmOd1HwMBOn2YXqwhOUKxsiic1OYc7d3xfvpD2GmJX_&_nc_zt=23&_nc_ht=scontent.fphs4-1.fna&_nc_gid=A5FOLLm9Spba4N2QnK9NuQ&_nc_ss=7b2a8&oh=00_AQS9PIummnkvU6xQSTtyHnqT0MqxcRCkgOHWRtW8U88ucw&oe=6AFA16B5"
+            },
+            {
+                order: 16,
+                category: "ชก.",
+                short: "16. เครื่องกว้านบานระบาย (เขต สบ.1)",
+                name: "(1.697) ซ่อมแซมบำรุงรักษาเครื่องกว้านบานระบายอาคารชลประทาน ในเขตพื้นที่ สบ.1 - [ 1930 ]",
+                address: "เขตพื้นที่ฝ่ายส่งน้ำและบำรุงรักษาที่ 1 จ.อุตรดิตถ์ (งบปี 2570: 650,000 บาท)",
+                budget: 650000,
+                lat: 17.5465,
+                lng: 100.0009,
+                color: "#dc2626",
+                iconClass: "fa-gears",
+                image: "https://static.thairath.co.th/media/dFQROr7oWzulq5Fa6rfg2FD2JqQfrkmK6pocFmuNFneRs9ix9iVgn2vXqYwmXpTZFqx.webp"
+            }
+        ];
+
+        const defaultBudgetData = {
+            pageMeta: {
+                mainTitle: "สรุปโครงการและงบประมาณรายโครงการ ปีงบประมาณ 2570",
+                subTitle: "โครงการชลประทานอุตรดิตถ์",
+                bannerImage: "https://static.thairath.co.th/media/dFQROr7oWzulq5Fa6rfg2FD2JqQfrkmK6pocFmuNFneRs9ix9iVgn2vXqYwmXpTZFqx.webp",
+                bannerCaption: "โครงการชลประทานอุตรดิตถ์",
+                rightSummaryLabel: "สรุปผลรวมที่ด้านสิ้น",
+                bottomSummaryTitle: "งบประมาณรวมทั้งสิ้น",
+                bottomSummarySub: "ปีงบประมาณ พ.ศ. 2570 โครงการชลประทานอุตรดิตถ์",
+                mapTitle: "แผนที่พิกัดโครงการแยกตามผู้รับผิดชอบ (ปีงบประมาณ 2570)",
+                footerNote: "ข้อมูลสรุปโครงการและงบประมาณรายโครงการ ปีงบประมาณ 2570 โครงการชลประทานอุตรดิตถ์",
+                footerSlogan: "“น้ำมั่นคง ชลประทานยั่งยืน เพื่อพัฒนาประเทศ”",
+                colJob: "งาน",
+                colName: "ชื่อโครงการ / รูปภาพประกอบ",
+                colBudget: "งบประมาณ",
+                colDisb: "เบิกจ่ายสะสม",
+                colDisbSub: "(จากลายมือด้านหน้าสุด)",
+                colRem: "ยอดคงเหลือ",
+                colRemSub: "ปัจจุบัน / % คงเหลือ",
+                colOp: "%การดำเนินงาน"
+            },
+            reportDate: "ข้อมูล ณ วันที่ 20 พฤศจิกายน 2569",
+            leftGroups: [
+                {
+                    id: "sub1",
+                    title: "กลุ่ม สบ.1 (ฝ่ายส่งน้ำและบำรุงรักษาที่ 1)",
+                    summaryLabel: "รวม สบ.1",
+                    items: [
+                        { job: "งาน 1", name: "ปรับปรุงอาคารป้องกันตลิ่งห้วยใหญ่ ต.น้ำฝุ่น อ.ท่าปลา", budget: 2300000, disbursed: 0, remaining: 2300000, remPctText: "(100%)", opPctValue: 0, images: [] },
+                        { job: "งาน 2", name: "ปรับปรุงระบบน้ำฝายห้วยพินแลง ต.สนุน อ.เมือง", budget: 9000000, disbursed: 0, remaining: 9000000, remPctText: "(100%)", opPctValue: 0, images: [] },
+                        { job: "งาน 3", name: "ขุดลอกตะกอนดินคันคลองส่งน้ำสายใหญ่ น้ำริด ช่วง 2(ฝายน้ำริด) ระยะ 2 ต.บ้านด่านนาขาม อ.เมือง (130,334.40)", budget: 900000, disbursed: 130334.40, disbPctText: "(14.48%)", remaining: 769665.60, remPctText: "(85.52%)", opPctValue: 14.48, images: [] },
+                        { job: "งาน 4", name: "ขุดลอกตะกอนดินคันคลองส่งน้ำสายใหญ่ น้ำริด ช่วง 1 ต.น้ำริด อ.เมือง (130,334.40)", budget: 1250000, disbursed: 130334.40, disbPctText: "(10.43%)", remaining: 1119665.60, remPctText: "(89.57%)", opPctValue: 10.43, images: [] }
+                    ],
+                    summaryBudget: 13450000,
+                    summaryDisbursed: 260668.80,
+                    summaryRemaining: 13189331.20,
+                    summaryRemPctText: "(98.06%)",
+                    summaryOpPctValue: null
+                },
+                {
+                    id: "sub2",
+                    title: "กลุ่ม สบ.2 (ฝ่ายส่งน้ำและบำรุงรักษาที่ 2)",
+                    summaryLabel: "รวม สบ.2",
+                    items: [
+                        { job: "งาน 1", name: "ซ่อมแซมขุดลอกน้ำที่ 8v คลองส่งน้ำสายใหญ่ฝายน้ำปาด ต.ท่าแฝก อ.น้ำปาด", budget: 1000000, disbursed: 0, remaining: 1000000, remPctText: "(100%)", opPctValue: 0, images: [] }
+                    ],
+                    summaryBudget: 1000000,
+                    summaryDisbursed: 0,
+                    summaryRemaining: 1000000,
+                    summaryRemPctText: "(100%)",
+                    summaryOpPctValue: null
+                },
+                {
+                    id: "sub3",
+                    title: "กลุ่ม สบ.3 (ฝ่ายส่งน้ำและบำรุงรักษาที่ 3)",
+                    summaryLabel: "รวม สบ.3",
+                    items: [
+                        { job: "งาน 1", name: "ซ่อมแซมอาคารก่อสไลด์คลองซอย 8 ขวา ฝายคลองตรอน ต.บ่อทอง อ.ทองแสนขัน (109,968)", budget: 2000000, disbursed: 109968.00, disbPctText: "(5.50%)", remaining: 1890032.00, remPctText: "(94.50%)", opPctValue: 5.50, images: [] },
+                        { job: "งาน 2", name: "ขุดลอก-ตะกอนดินคลองส่งน้ำสายใหญ่ ฝายคลองตรอน ต.น้ำริด อ.น้ำปาด (9,961)", budget: 450000, disbursed: 9961.00, disbPctText: "(2.21%)", remaining: 440039.00, remPctText: "(97.79%)", opPctValue: 2.21, images: [] },
+                        { job: "งาน 3", name: "ซ่อมแซมคูดูส่งน้ำ 08 คลองซอย 7 ขวา ฝายคลองตรอน ต.บ่อทอง อ.ทองแสนขัน 49,987.50)", budget: 1100000, disbursed: 49987.50, disbPctText: "(4.54%)", remaining: 1050012.50, remPctText: "(95.46%)", opPctValue: 4.54, images: [] }
+                    ],
+                    summaryBudget: 3550000,
+                    summaryDisbursed: 169916.50,
+                    summaryRemaining: 3380083.50,
+                    summaryRemPctText: "(95.21%)",
+                    summaryOpPctValue: null
+                }
+            ],
+            rightGroups: [
+                {
+                    id: "jon",
+                    title: "กลุ่ม จน. (ฝ่ายจัดสรรน้ำและปรับปรุงระบบชลประทาน)",
+                    summaryLabel: "รวม จน.",
+                    items: [
+                        { job: "งาน 1", name: "สถานีสูบน้ำด้วยไฟฟ้าพร้อมระบบส่งน้ำบ้านวังโปร่ง ต.ผักขวาง อ.ทองแสนขัน", budget: 100000000, disbursed: 0, remaining: 100000000, remPctText: "(100%)", opPctValue: 0, images: [] },
+                        { job: "งาน 2", name: "บำรุงรักษาทางลำเลียงใหญ่ ต.งิ้วงาม อ.เมือง", budget: 2120000, disbursed: 0, remaining: 2120000, remPctText: "(100%)", opPctValue: 0, images: [] },
+                        { job: "งาน 3", name: "ซ่อมแซมและบำรุงรักษา ต.งิ้วงาม อ.เมือง", budget: 7670000, disbursed: 0, remaining: 7670000, remPctText: "(100%)", opPctValue: 0, images: [] },
+                        { job: "งาน 4", name: "ซ่อมแซมปรับปรุงรักษาระบบชลประทาน ต.งิ้วงาม อ.เมือง", budget: 1000000, disbursed: 0, remaining: 1000000, remPctText: "(100%)", opPctValue: 0, images: [] },
+                        { job: "งาน 5", name: "บริหารจัดการน้ำ พื้นที่ชลประทาน 25,790 ไร่ ต.งิ้วงาม อ.เมือง", budget: 572000, disbursed: 0, remaining: 572000, remPctText: "(100%)", opPctValue: 0, images: [] },
+                        { job: "งาน 6", name: "บำรุงรักษาตลอดส่งน้ำ ต.งิ้วงาม อ.เมือง", budget: 1330000, disbursed: 0, remaining: 1330000, remPctText: "(100%)", opPctValue: 0, images: [] },
+                        { job: "งาน 7", name: "ปรับปรุงรักษาบริเวณ พื้นที่ 612 ไร่ ต.อุตรดิตถ์", budget: 1388700, disbursed: 0, remaining: 1388700, remPctText: "(100%)", opPctValue: 0, images: [] }
+                    ],
+                    summaryBudget: 114080700,
+                    summaryDisbursed: 0,
+                    summaryRemaining: 114080700,
+                    summaryRemPctText: "(100%)",
+                    summaryOpPctValue: null
+                },
+                {
+                    id: "jok",
+                    title: "กลุ่ม ชก. (งานช่างกล)",
+                    summaryLabel: "รวม ชก.",
+                    items: [
+                        { job: "งาน 1", name: "ซ่อมแซมบำรุงรักษาเครื่องกว้านบานระบาย อาคารชลประทาน จ.อุตรดิตถ์", budget: 650000, disbursed: 0, remaining: 650000, remPctText: "(100%)", opPctValue: 0, images: [] }
+                    ],
+                    summaryBudget: 650000,
+                    summaryDisbursed: 0,
+                    summaryRemaining: 650000,
+                    summaryRemPctText: "(100%)",
+                    summaryOpPctValue: null
+                }
+            ],
+            totals: {
+                budget: 132730700,
+                disbursed: 430585.30,
+                disbursedPctText: "(0.32%)",
+                remaining: 132300114.70,
+                remainingPctText: "(99.68%)",
+                manualOpPct: null
+            },
+            mapLocations: JSON.parse(JSON.stringify(defaultMapLocations))
+        };
+
+        let budgetData = JSON.parse(JSON.stringify(defaultBudgetData));
+        let isManualDate = true;
+        let selectedMapCategory = "ALL";
+
+        let photoDatesStamped = false;
+
+        function mergeCloudPayload(cloudData) {
+            if (!cloudData || typeof cloudData !== "object") return;
+            budgetData = {
+                ...defaultBudgetData,
+                pageMeta: sanitizePageMeta(cloudData.pageMeta),
+                leftGroups: Array.isArray(cloudData.leftGroups) && cloudData.leftGroups.length > 0 ? cloudData.leftGroups : defaultBudgetData.leftGroups,
+                rightGroups: Array.isArray(cloudData.rightGroups) && cloudData.rightGroups.length > 0 ? cloudData.rightGroups : defaultBudgetData.rightGroups,
+                totals: { ...defaultBudgetData.totals, ...(cloudData.totals || {}) },
+                mapLocations: Array.isArray(cloudData.mapLocations) && cloudData.mapLocations.length > 0
+                    ? cloudData.mapLocations
+                    : defaultMapLocations
+            };
+            [...(budgetData.leftGroups || []), ...(budgetData.rightGroups || [])].forEach(g => {
+                g.items = (g.items || []).filter(it => it && String(it.name || "").trim() !== "");
+                g.items.forEach(it => {
+                    const imgs = getItemImages(it);
+                    it.imageDates = getItemImageDates(it).map(d => {
+                        if (d) return d;
+                        photoDatesStamped = true; // รูปเก่าที่ยังไม่มีวันที่ -> ใส่วันที่ปัจจุบันให้อัตโนมัติ
+                        return new Date().toISOString();
+                    });
+                    it.images = imgs;
+                    it.image = imgs[0] || "";
+                });
+            });
+            if (typeof cloudData.reportDate === "string" && cloudData.reportDate.trim() !== "") {
+                budgetData.reportDate = cloudData.reportDate.trim();
+            } else if (!budgetData.reportDate) {
+                budgetData.reportDate = defaultBudgetData.reportDate;
+            }
+            isManualDate = true;
+        }
+
+        async function loadSharedDashboardData() {
+            if (FIREBASE_DB_URL && !FIREBASE_DB_URL.includes("ชื่อโปรเจกต์ของคุณ")) {
+                try {
+                    const res = await fetch(`${FIREBASE_DB_URL}/uttaradit_budget_2570.json?t=${Date.now()}`, { cache: "no-store" });
+                    if (res.ok) {
+                        const cloudData = await res.json();
+                        if (cloudData) {
+                            mergeCloudPayload(cloudData);
+                        }
+                    }
+                } catch (err) {
+                    console.error("โหลดข้อมูลจาก Cloud ไม่สำเร็จ:", err);
+                }
+            }
+            renderDashboard();
+            initMap();
+            if (photoDatesStamped) {
+                photoDatesStamped = false;
+                try { await saveToCloud(true); } catch (e) { console.error(e); }
+            }
+        }
+
+        async function saveToCloud(allowPublicImageUpdate = false) {
+            if (!isAdminAuthenticated() && !allowPublicImageUpdate) return false;
+            if (!FIREBASE_DB_URL || FIREBASE_DB_URL.includes("ชื่อโปรเจกต์ของคุณ")) {
+                showToast("อัปเดตข้อมูลบนหน้าจอเรียบร้อยแล้ว", "success");
+                return true;
+            }
+            try {
+                const payload = { ...budgetData, isManualDate: true };
+                const res = await fetch(`${FIREBASE_DB_URL}/uttaradit_budget_2570.json`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error("Firebase PUT failed");
+                return true;
+            } catch (err) {
+                console.error("บันทึกข้อมูลขึ้น Cloud ไม่สำเร็จ:", err);
+                showToast("บันทึกข้อมูลขึ้นฐานข้อมูลออนไลน์ไม่สำเร็จ (รูปภาพรวมอาจมีขนาดใหญ่เกินไป)", "warn");
+                return false;
+            }
+        }
+
+        // --- MULTI-IMAGE UPLOAD & POPUP GALLERY LIGHTBOX ---
+        let pendingImageTarget = null;
+        let activeLightboxTarget = null;
+        let activeLightboxIndex = 0;
+
+        function triggerPublicProjectImageUpload(side, groupIndex, itemIndex) {
+            pendingImageTarget = { side, groupIndex, itemIndex };
+            const fileInput = document.getElementById("publicProjectImageInput");
+            if (fileInput) {
+                fileInput.value = "";
+                fileInput.click();
+            }
+        }
+
+        function compressImageFile(file, maxWidth = 800, quality = 0.7) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement("canvas");
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        const compressedDataUrl = canvas.toDataURL("image/jpeg", quality);
+                        resolve(compressedDataUrl);
+                    };
+                    img.onerror = reject;
+                    img.src = event.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handlePublicProjectImageSelected(event) {
+            const files = Array.from(event.target.files || []);
+            event.target.value = "";
+            if (!files.length || !pendingImageTarget) return;
+
+            const { side, groupIndex, itemIndex } = pendingImageTarget;
+            pendingImageTarget = null;
+
+            const groups = side === "left" ? budgetData.leftGroups : budgetData.rightGroups;
+            const item = groups && groups[groupIndex] && groups[groupIndex].items[itemIndex];
+            if (!item) return;
+
+            showToast(`กำลังย่อขนาดและบันทึกรูปภาพ ${files.length} รูป...`, "success");
+
+            try {
+                const currentImgs = getItemImages(item);
+                const currentDates = getItemImageDates(item);
+                for (const f of files) {
+                    const dataUrl = await compressImageFile(f, 800, 0.7);
+                    currentImgs.push(dataUrl);
+                    currentDates.push(new Date().toISOString());
+                }
+                setItemImages(item, currentImgs, currentDates);
+
+                const newlyAddedStartIdx = Math.max(0, currentImgs.length - files.length);
+                renderDashboard();
+
+                if (
+                    activeLightboxTarget &&
+                    activeLightboxTarget.side === side &&
+                    activeLightboxTarget.groupIndex === groupIndex &&
+                    activeLightboxTarget.itemIndex === itemIndex
+                ) {
+                    activeLightboxIndex = newlyAddedStartIdx;
+                    activeAlbumKey = photoDateKey(currentDates[newlyAddedStartIdx]); // รูปใหม่เข้าอัลบั้มวันนี้อัตโนมัติ
+                    lightboxMode = "grid";
+                    renderLightboxView();
+                }
+
+                const saved = await saveToCloud(true);
+                if (saved) {
+                    showToast(`เพิ่มรูปภาพเรียบร้อยแล้ว (รวม ${currentImgs.length} รูป)`);
+                }
+            } catch (err) {
+                console.error(err);
+                showToast("ไม่สามารถประมวลผลรูปภาพบางไฟล์ได้ กรุณาลองใหม่", "warn");
+            }
+        }
+
+        function refreshLightboxAdminControls() {
+            const removeBtn = document.getElementById("lightboxRemoveBtn");
+            if (!removeBtn) return;
+            if (isAdminAuthenticated()) {
+                removeBtn.classList.remove("hidden");
+            } else {
+                removeBtn.classList.add("hidden");
+            }
+        }
+
+        async function removeLightboxPhotoAt(photoIdx) {
+            if (!isAdminAuthenticated()) {
+                openAdminLoginModal();
+                showToast("เฉพาะแอดมินเท่านั้นที่สามารถลบรูปภาพได้ กรุณาเข้าสู่ระบบแอดมิน", "warn");
+                return;
+            }
+            if (!activeLightboxTarget) return;
+
+            const { side, groupIndex, itemIndex } = activeLightboxTarget;
+            const groups = side === "left" ? budgetData.leftGroups : budgetData.rightGroups;
+            const item = groups && groups[groupIndex] && groups[groupIndex].items[itemIndex];
+            if (!item) return;
+
+            const imgs = getItemImages(item);
+            const imgDates = getItemImageDates(item);
+            if (!imgs[photoIdx]) return;
+
+            if (!confirm(`ต้องการลบรูปภาพที่ ${photoIdx + 1} ของโครงการนี้ใช่หรือไม่?`)) return;
+
+            imgs.splice(photoIdx, 1);
+            imgDates.splice(photoIdx, 1);
+            setItemImages(item, imgs, imgDates);
+
+            renderDashboard();
+
+            if (imgs.length === 0) {
+                closeImageLightbox();
+            } else {
+                activeLightboxIndex = Math.min(photoIdx, imgs.length - 1);
+                renderLightboxView();
+            }
+
+            const saved = await saveToCloud(false);
+            if (saved) {
+                showToast("แอดมินลบรูปภาพเรียบร้อยแล้ว");
+            }
+        }
+
+        // --- อัลบั้มอัตโนมัติตามวันที่เพิ่มรูป (สไตล์ Instagram) ---
+        let activeAlbumKey = "all";
+        let lightboxMode = "grid"; // "grid" = กริดรูป, "viewer" = ดูรูปเดี่ยว
+
+        function photoDateKey(iso) {
+            if (!iso) return "none";
+            const d = new Date(iso);
+            if (isNaN(d.getTime())) return "none";
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        }
+
+        function buildPhotoAlbums(dates) {
+            const map = new Map();
+            dates.forEach((iso, i) => {
+                const k = photoDateKey(iso);
+                if (!map.has(k)) map.set(k, { key: k, iso: iso, indices: [] });
+                map.get(k).indices.push(i);
+            });
+            // วันที่ใหม่สุดก่อน, "ไม่ระบุวันที่" ท้ายสุด; ในแต่ละวันรูปที่เพิ่มล่าสุดขึ้นก่อน
+            const arr = Array.from(map.values()).sort((a, b) => {
+                if (a.key === "none") return 1;
+                if (b.key === "none") return -1;
+                return b.key.localeCompare(a.key);
+            });
+            arr.forEach(a => a.indices.reverse());
+            return arr;
+        }
+
+        function getLightboxItem() {
+            if (!activeLightboxTarget) return null;
+            const { side, groupIndex, itemIndex } = activeLightboxTarget;
+            const groups = side === "left" ? budgetData.leftGroups : budgetData.rightGroups;
+            return groups && groups[groupIndex] && groups[groupIndex].items[itemIndex];
+        }
+
+        function getLightboxAlbumState(item) {
+            const imgs = getItemImages(item);
+            const rawDates = getItemImageDates(item);
+            const dates = imgs.map((_, i) => rawDates[i] || "");
+            const albums = buildPhotoAlbums(dates);
+            const allList = [];
+            albums.forEach(a => a.indices.forEach(i => allList.push(i)));
+            let list = allList;
+            if (activeAlbumKey !== "all") {
+                const a = albums.find(x => x.key === activeAlbumKey);
+                if (a) list = a.indices; else activeAlbumKey = "all";
+            }
+            return { imgs, dates, albums, list, allList };
+        }
+
+        function selectLightboxAlbum(key) {
+            activeAlbumKey = key;
+            lightboxMode = "grid";
+            renderLightboxView();
+            const gv = document.getElementById("lightboxGridView");
+            if (gv) gv.scrollTop = 0;
+        }
+
+        function openLightboxViewer(idx) {
+            activeLightboxIndex = idx;
+            lightboxMode = "viewer";
+            renderLightboxView();
+        }
+
+        function showLightboxGrid() {
+            lightboxMode = "grid";
+            renderLightboxView();
+        }
+
+        function stepLightboxPhoto(delta) {
+            const item = getLightboxItem();
+            if (!item) return;
+            const { list } = getLightboxAlbumState(item);
+            if (list.length <= 1) return;
+            let pos = list.indexOf(activeLightboxIndex);
+            if (pos < 0) pos = 0;
+            activeLightboxIndex = list[(pos + delta + list.length) % list.length];
+            renderLightboxView();
+        }
+
+        // ปัดซ้าย/ขวาบนมือถือ
+        let lbTouchX = null;
+        function lbTouchStart(e) { lbTouchX = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : null; }
+        function lbTouchEnd(e) {
+            if (lbTouchX === null || !e.changedTouches || !e.changedTouches[0]) return;
+            const dx = e.changedTouches[0].clientX - lbTouchX;
+            lbTouchX = null;
+            if (Math.abs(dx) > 50) stepLightboxPhoto(dx < 0 ? 1 : -1);
+        }
+
+        document.addEventListener("keydown", (ev) => {
+            const modal = document.getElementById("imageLightboxModal");
+            if (!modal || modal.classList.contains("hidden") || !activeLightboxTarget) return;
+            if (ev.key === "Escape") {
+                if (lightboxMode === "viewer") showLightboxGrid(); else closeImageLightbox();
+            } else if (lightboxMode === "viewer" && ev.key === "ArrowLeft") {
+                stepLightboxPhoto(-1);
+            } else if (lightboxMode === "viewer" && ev.key === "ArrowRight") {
+                stepLightboxPhoto(1);
+            }
+        });
+
+        function renderLightboxView() {
+            if (!activeLightboxTarget) return;
+            const { side, groupIndex, itemIndex } = activeLightboxTarget;
+            const item = getLightboxItem();
+            const st = item ? getLightboxAlbumState(item) : null;
+
+            if (!item || !st || st.imgs.length === 0) {
+                closeImageLightbox();
+                return;
+            }
+
+            const { imgs, dates: photoDates, albums, list } = st;
+            const isViewer = lightboxMode === "viewer";
+            if (!list.includes(activeLightboxIndex)) activeLightboxIndex = list[0];
+            const pos = list.indexOf(activeLightboxIndex);
+
+            const $ = (id) => document.getElementById(id);
+            $("lightboxTitle").textContent = `${item.job} : ${item.name}`;
+            $("lightboxCounter").textContent = isViewer ? `${pos + 1} / ${list.length} รูป` : `${list.length} รูป`;
+
+            $("lightboxGridView").style.display = isViewer ? "none" : "block";
+            $("lightboxViewerView").style.display = isViewer ? "flex" : "none";
+            $("lightboxAlbums").style.display = isViewer ? "none" : "flex";
+            $("lightboxBackBtn").style.display = isViewer ? "flex" : "none";
+
+            const addBtn = $("lightboxAddBtn");
+            if (addBtn) addBtn.onclick = () => triggerPublicProjectImageUpload(side, groupIndex, itemIndex);
+
+            const removeBtn = $("lightboxRemoveBtn");
+            if (removeBtn) {
+                removeBtn.onclick = () => removeLightboxPhotoAt(activeLightboxIndex);
+                removeBtn.style.display = isViewer ? "" : "none";
+            }
+            refreshLightboxAdminControls();
+
+            // ไฮไลต์อัลบั้มวงกลม
+            const ring = "bg-gradient-to-tr from-yellow-400 via-pink-500 to-fuchsia-600";
+            const ringOff = "bg-slate-500/60";
+            const circle = (key, label, count, inner) => {
+                const sel = activeAlbumKey === key;
+                return `<button type="button" onclick="selectLightboxAlbum('${key}')" class="flex-shrink-0 w-[68px] flex flex-col items-center gap-1 group">
+                            <span class="w-[62px] h-[62px] rounded-full p-[2.5px] ${sel ? ring : ringOff} transition group-hover:scale-105">
+                                <span class="block w-full h-full rounded-full border-2 border-[#0a2338] bg-[#133b5c] overflow-hidden relative">${inner}</span>
+                            </span>
+                            <span class="text-[10px] leading-tight ${sel ? "text-white font-bold" : "text-sky-200"} truncate w-full text-center">${escapeHTML(label)}</span>
+                            <span class="text-[9px] leading-none text-sky-400/80 -mt-0.5">${count} รูป</span>
+                        </button>`;
+            };
+            $("lightboxAlbums").innerHTML =
+                circle("all", "ทั้งหมด", imgs.length,
+                    `<span class="w-full h-full flex items-center justify-center text-amber-300 text-xl"><i class="fa-solid fa-images"></i></span>`) +
+                albums.map(a => circle(a.key,
+                    a.key === "none" ? "ไม่ระบุวัน" : formatPhotoDate(a.iso),
+                    a.indices.length,
+                    `<img src="${escapeHTML(imgs[a.indices[0]])}" alt="" class="w-full h-full object-cover">`)).join("");
+
+            if (isViewer) {
+                $("lightboxImg").src = imgs[activeLightboxIndex];
+                const dateEl = $("lightboxDate");
+                if (dateEl) dateEl.textContent = formatPhotoDate(photoDates[activeLightboxIndex]);
+                const showNav = list.length > 1;
+                $("lightboxPrevBtn").style.visibility = showNav ? "visible" : "hidden";
+                $("lightboxNextBtn").style.visibility = showNav ? "visible" : "hidden";
+                $("lightboxDots").innerHTML = (list.length > 1 && list.length <= 10)
+                    ? list.map((_, i) => `<span class="rounded-full transition ${i === pos ? "w-2 h-2 bg-sky-400" : "w-1.5 h-1.5 bg-slate-500"}"></span>`).join("")
+                    : "";
+            } else {
+                $("lightboxGrid").innerHTML = list.map((idx) => `
+                    <div class="relative aspect-square group bg-slate-900 cursor-pointer overflow-hidden" onclick="openLightboxViewer(${idx})">
+                        <img src="${escapeHTML(imgs[idx])}" alt="รูปที่ ${idx + 1}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
+                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition"></div>
+                        ${activeAlbumKey === "all" ? `<span class="absolute bottom-1 left-1 text-[9px] bg-black/60 text-amber-200 px-1.5 py-0.5 rounded">${escapeHTML(formatPhotoDate(photoDates[idx]))}</span>` : ""}
+                        <button type="button" onclick="event.stopPropagation(); removeLightboxPhotoAt(${idx})" class="admin-only hidden absolute top-1 right-1 w-6 h-6 flex rounded-full bg-rose-600 hover:bg-rose-500 text-white text-[11px] items-center justify-center shadow border border-white" title="แอดมินลบรูปนี้">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>`).join("");
+                applyAdminPermissionsUI();
+            }
+        }
+
+        function openImageLightbox(side, groupIndex, itemIndex, startIndex = 0) {
+            const groups = side === "left" ? budgetData.leftGroups : budgetData.rightGroups;
+            const item = groups && groups[groupIndex] && groups[groupIndex].items[itemIndex];
+            const imgs = getItemImages(item);
+            if (!item || imgs.length === 0) {
+                showToast("ยังไม่มีรูปภาพในรายการนี้", "warn");
+                return;
+            }
+
+            activeLightboxTarget = { side, groupIndex, itemIndex };
+            activeAlbumKey = "all";
+            lightboxMode = "grid";
+            activeLightboxIndex = 0;
+            renderLightboxView();
+            document.getElementById("imageLightboxModal").classList.remove("hidden");
+        }
+
+        function closeImageLightbox() {
+            activeLightboxTarget = null;
+            activeLightboxIndex = 0;
+            activeAlbumKey = "all";
+            lightboxMode = "grid";
+            document.getElementById("imageLightboxModal").classList.add("hidden");
+            document.getElementById("lightboxImg").src = "";
+        }
+
+        async function resetToDefaultData() {
+            requireAdmin(async () => {
+                if (confirm("คุณต้องการรีเซ็ตข้อมูลทั้งหมดทั้งหน้าเว็บกลับเป็นค่าเริ่มต้นใช่หรือไม่?")) {
+                    budgetData = JSON.parse(JSON.stringify(defaultBudgetData));
+                    isManualDate = true;
+                    selectedMapCategory = "ALL";
+                    await saveToCloud();
+                    renderDashboard();
+                    initMap();
+                    showToast("รีเซ็ตข้อมูลทั้งหน้าเว็บเรียบร้อยแล้ว!");
+                }
+            });
+        }
+
+        // --- FORMAT HELPERS ---
+        function formatBaht(val) {
+            const num = Number(val) || 0;
+            const hasDecimals = Math.abs(num % 1) > 0.0001;
+            return num.toLocaleString("en-US", {
+                minimumFractionDigits: hasDecimals ? 2 : 0,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function computePctLabel(part, total, explicitText) {
+            if (explicitText && String(explicitText).trim() !== "") return String(explicitText).trim();
+            if (!total || total <= 0) return "(0%)";
+            const pct = (part / total) * 100;
+            if (Math.abs(pct - 100) < 0.005) return "(100%)";
+            return `(${pct.toFixed(2)}%)`;
+        }
+
+        function getOperationPercentValue(item) {
+            if (item && item.opPctValue !== undefined && item.opPctValue !== null && item.opPctValue !== "" && !isNaN(parseFloat(item.opPctValue))) {
+                return Number(item.opPctValue);
+            }
+            const b = Number(item && item.budget) || 0;
+            const d = Number(item && item.disbursed) || 0;
+            if (b <= 0) return 0;
+            return (d / b) * 100;
+        }
+
+        function formatOperationPercent(itemOrDisbursed, maybeBudget) {
+            let pct = 0;
+            if (typeof itemOrDisbursed === "object" && itemOrDisbursed !== null) {
+                pct = getOperationPercentValue(itemOrDisbursed);
+            } else {
+                const b = Number(maybeBudget) || 0;
+                const d = Number(itemOrDisbursed) || 0;
+                pct = b > 0 ? (d / b) * 100 : 0;
+            }
+            return `${Number(pct).toFixed(2)}%`;
+        }
+
+        function renderGroupRowsHTML(group, side, groupIndex) {
+            let html = `
+                <tr class="group-bar-teal">
+                    <td colspan="6" class="py-1.5 px-3 font-bold text-sm tracking-wide">
+                        <div class="flex items-center justify-between gap-2">
+                            <span>${escapeHTML(group.title)}</span>
+                            <button type="button" onclick="openDataEditorModal('${side}', ${groupIndex})" class="admin-only hidden no-print text-[11px] bg-[#0d2b45] text-amber-300 px-2 py-0.5 rounded border border-amber-300/40 hover:bg-[#163d61] transition">
+                                <i class="fa-solid fa-pen mr-1"></i>แก้ไขกลุ่มนี้
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+
+            (group.items || []).forEach((item, idx) => {
+                const budget = Number(item.budget) || 0;
+                const disbursed = Number(item.disbursed) || 0;
+                const remaining = item.remaining !== undefined ? Number(item.remaining) : Math.max(0, budget - disbursed);
+                const opNum = getOperationPercentValue(item);
+                const opPct = formatOperationPercent(item);
+
+                const disbPct = disbursed > 0 ? computePctLabel(disbursed, budget, item.disbPctText) : "";
+                const disbCell = disbursed === 0
+                    ? `<div class="font-semibold text-slate-700">0</div>`
+                    : `<div class="font-bold text-rose-700">${formatBaht(disbursed)}</div>${disbPct ? `<div class="text-[11px] font-semibold text-rose-600">${escapeHTML(disbPct)}</div>` : ""}`;
+
+                const remPct = computePctLabel(remaining, budget, item.remPctText);
+                const rowBg = idx % 2 === 1 ? "bg-[#e6eff5]" : "bg-white";
+                const opBadgeClass = opNum > 0
+                    ? "bg-emerald-100 text-[#135d4b] border border-emerald-300"
+                    : "bg-slate-100 text-slate-600 border border-slate-300";
+
+                const imgs = getItemImages(item);
+                const imgCount = imgs.length;
+                const imageSectionHtml = imgCount > 0
+                    ? `
+                        <div class="mt-1.5 flex flex-wrap items-center gap-1.5 no-print">
+                            <button type="button" onclick="openImageLightbox('${side}', ${groupIndex}, ${idx}, 0)" class="inline-flex items-center gap-1.5 text-[11px] bg-[#0d2b45] hover:bg-[#163d61] text-amber-300 font-bold px-2.5 py-1 rounded-md border border-amber-400/50 shadow-sm transition cursor-pointer">
+                                <i class="fa-solid fa-up-right-from-square text-[10px]"></i>
+                                <span>ดูรูปภาพ</span>
+                                <span class="bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 px-1.5 py-0.2 rounded-full text-[10px]">${imgCount} รูป</span>
+                            </button>
+                            <button type="button" onclick="triggerPublicProjectImageUpload('${side}', ${groupIndex}, ${idx})" class="inline-flex items-center gap-1 text-[11px] bg-sky-100 hover:bg-sky-200 text-[#0d2b45] font-semibold px-2 py-1 rounded-md border border-sky-300 transition" title="เพิ่มรูปภาพเพิ่มเติม">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>เพิ่มรูป</span>
+                            </button>
+                        </div>
+                    `
+                    : `
+                        <div class="mt-1.5 no-print">
+                            <button type="button" onclick="triggerPublicProjectImageUpload('${side}', ${groupIndex}, ${idx})" class="inline-flex items-center gap-1 text-[11px] bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-[#0d2b45] font-medium px-2 py-0.5 rounded-md border border-slate-300 hover:border-amber-400 transition">
+                                <i class="fa-solid fa-image text-[#135d4b]"></i>
+                                <span>เพิ่มรูปภาพ</span>
+                            </button>
+                        </div>
+                    `;
+
+                html += `
+                    <tr class="${rowBg} hover:bg-sky-100/75 transition">
+                        <td class="py-2 px-2 text-center font-bold text-[#0d2b45] whitespace-nowrap align-top">${escapeHTML(item.job)}</td>
+                        <td class="py-2 px-2.5 text-slate-900 font-medium leading-snug align-top">
+                            <div>${escapeHTML(item.name)}</div>
+                        </td>
+                        <td class="py-2 px-2 text-right font-bold text-[#0d2b45] whitespace-nowrap align-top">${formatBaht(budget)}</td>
+                        <td class="py-2 px-2 text-center whitespace-nowrap align-top">${disbCell}</td>
+                        <td class="py-2 px-2 text-right whitespace-nowrap align-top">
+                            <div class="font-bold text-slate-900">${formatBaht(remaining)}</div>
+                            <div class="text-[11px] font-bold text-[#135d4b]">${escapeHTML(remPct)}</div>
+                        </td>
+                        <td class="py-2 px-2 text-center align-top min-w-[8.5rem]">
+                            <span class="text-xs font-extrabold px-2 py-0.5 rounded-full inline-block ${opBadgeClass}">
+                                ${escapeHTML(opPct)}
+                            </span>
+                            <div class="mt-1 w-full h-2 bg-slate-200 rounded-full overflow-hidden border border-slate-300" title="${escapeHTML(opPct)}">
+                                <div class="h-full bg-gradient-to-r from-emerald-400 to-[#135d4b] rounded-full transition-all" style="width:${Math.min(100, Math.max(0, opNum)).toFixed(2)}%"></div>
+                            </div>
+                            ${imageSectionHtml}
+                        </td>
+                    </tr>
+                `;
+            });
+
+            const sBud = Number(group.summaryBudget) || 0;
+            const sDisb = Number(group.summaryDisbursed) || 0;
+            const sRem = group.summaryRemaining !== undefined ? Number(group.summaryRemaining) : Math.max(0, sBud - sDisb);
+            const sRemPct = computePctLabel(sRem, sBud, group.summaryRemPctText);
+            const sDisbText = sDisb === 0 ? "0" : formatBaht(sDisb);
+            const groupOpPct = (group.summaryOpPctValue !== undefined && group.summaryOpPctValue !== null && group.summaryOpPctValue !== "" && !isNaN(parseFloat(group.summaryOpPctValue)))
+                ? `${Number(group.summaryOpPctValue).toFixed(2)}%`
+                : formatOperationPercent(sDisb, sBud);
+
+            html += `
+                <tr class="font-bold text-xs sm:text-[13px]">
+                    <td colspan="2" class="subtotal-bar-navy py-1.5 px-3 text-center tracking-wide">
+                        ${escapeHTML(group.summaryLabel || "รวม")}
+                    </td>
+                    <td class="subtotal-bar-teal py-1.5 px-2 text-right font-extrabold whitespace-nowrap">
+                        ${formatBaht(sBud)}
+                    </td>
+                    <td class="subtotal-bar-navy py-1.5 px-2 text-center text-amber-200 whitespace-nowrap">
+                        ${sDisbText}
+                    </td>
+                    <td class="subtotal-bar-teal py-1.5 px-2 text-right font-extrabold whitespace-nowrap">
+                        ${formatBaht(sRem)} <span class="text-xs font-bold text-white">${escapeHTML(sRemPct)}</span>
+                    </td>
+                    <td class="subtotal-bar-navy py-1.5 px-2 text-center text-[#fde047] font-extrabold whitespace-nowrap">
+                        ${escapeHTML(groupOpPct)}
+                    </td>
+                </tr>
+            `;
+
+            return html;
+        }
+
+        // --- DOUGHNUT CHART ---
+        let budgetDonutChart = null;
+
+        function renderCharts() {
+            const totDisb = Number(budgetData.totals.disbursed) || 0;
+            const totRem = Number(budgetData.totals.remaining) || 0;
+
+            const donutCanvas = document.getElementById("budgetDonutChart");
+            if (donutCanvas) {
+                const ctx = donutCanvas.getContext("2d");
+                if (budgetDonutChart) budgetDonutChart.destroy();
+                budgetDonutChart = new Chart(ctx, {
+                    type: "doughnut",
+                    data: {
+                        labels: ["ยอดคงเหลือทั้งหมด", "เบิกจ่ายสะสม"],
+                        datasets: [{
+                            data: [totRem, totDisb],
+                            backgroundColor: ["#22c55e", "#ef4444"],
+                            borderColor: "#0d2b45",
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: "48%",
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+        }
+
+        function renderDashboard() {
+            const meta = sanitizePageMeta(budgetData.pageMeta);
+
+            document.title = `${meta.mainTitle} - ${meta.subTitle}`;
+            document.getElementById("displayMainTitle").textContent = meta.mainTitle;
+            document.getElementById("displaySubTitle").textContent = meta.subTitle;
+            document.getElementById("toolbarSubtitleText").textContent = `${meta.subTitle} สำนักงานชลประทานที่ 3`;
+
+            const bannerImg = document.getElementById("displayBannerImage");
+            const safeBanner = sanitizeImageUrl(meta.bannerImage);
+            if (bannerImg && safeBanner) bannerImg.src = safeBanner;
+            document.getElementById("displayBannerCaption").textContent = meta.bannerCaption || meta.subTitle;
+
+            document.getElementById("displayRightSummaryLabel").textContent = meta.rightSummaryLabel || "สรุปผลรวมที่ด้านสิ้น";
+            document.getElementById("displayBottomSummaryTitle").textContent = meta.bottomSummaryTitle || "งบประมาณรวมทั้งสิ้น";
+            document.getElementById("displayBottomSummarySub").textContent = meta.bottomSummarySub || "";
+            document.getElementById("displayMapTitle").textContent = meta.mapTitle || "";
+            document.getElementById("displayFooterNote").textContent = meta.footerNote || "";
+            document.getElementById("displayFooterSlogan").textContent = meta.footerSlogan || "";
+            document.querySelectorAll("[data-col]").forEach(el => {
+                const k = el.getAttribute("data-col");
+                el.textContent = meta[k] || defaultBudgetData.pageMeta[k] || "";
+            });
+
+            if (!budgetData.reportDate) {
+                budgetData.reportDate = defaultBudgetData.reportDate;
+            }
+            document.getElementById("displayDate").textContent = budgetData.reportDate;
+
+            const allGroups = [...(budgetData.leftGroups || []), ...(budgetData.rightGroups || [])];
+            const calcBudget = allGroups.reduce((s, g) => s + (Number(g.summaryBudget) || 0), 0);
+            const calcDisb = allGroups.reduce((s, g) => s + (Number(g.summaryDisbursed) || 0), 0);
+            const calcRem = allGroups.reduce((s, g) => s + (Number(g.summaryRemaining) || 0), 0);
+
+            document.getElementById("leftGroupsTbody").innerHTML = (budgetData.leftGroups || [])
+                .map((g, idx) => renderGroupRowsHTML(g, "left", idx)).join("");
+            document.getElementById("rightGroupsTbody").innerHTML = (budgetData.rightGroups || [])
+                .map((g, idx) => renderGroupRowsHTML(g, "right", idx)).join("");
+
+            const hasManualTotalOp = budgetData.totals && budgetData.totals.manualOpPct !== undefined && budgetData.totals.manualOpPct !== null && budgetData.totals.manualOpPct !== "" && !isNaN(parseFloat(budgetData.totals.manualOpPct));
+            const totalOpPct = hasManualTotalOp
+                ? `${Number(budgetData.totals.manualOpPct).toFixed(2)}%`
+                : formatOperationPercent(calcDisb, calcBudget);
+            const disbPct = hasManualTotalOp
+                ? `(${totalOpPct})`
+                : computePctLabel(calcDisb, calcBudget, "");
+            const remPct = computePctLabel(calcRem, calcBudget, "");
+
+            budgetData.totals = {
+                ...(budgetData.totals || {}),
+                budget: calcBudget,
+                disbursed: calcDisb,
+                disbursedPctText: disbPct,
+                remaining: calcRem,
+                remainingPctText: remPct
+            };
+
+            document.getElementById("rightSummaryProgressPill").textContent = `%การดำเนินงาน: ${totalOpPct}`;
+            document.getElementById("rightSummaryBudgetPill").textContent = `${formatBaht(calcBudget)} บาท`;
+            document.getElementById("totalBudgetDisplay").textContent = `${formatBaht(calcBudget)} บาท`;
+            document.getElementById("totalDisbursedDisplay").textContent = `${formatBaht(calcDisb)} บาท ${disbPct}`;
+            document.getElementById("totalRemainingDisplay").textContent = `${formatBaht(calcRem)} บาท ${remPct}`;
+
+            renderCharts();
+            applyAdminPermissionsUI();
+
+            if (map) {
+                initMap();
+            }
+        }
+
+        // --- EXCEL LIVE VIEWER (ดึงเฉพาะข้อมูลที่ตรงกับหน้าเว็บ) ---
+        let activeExcelSheet = "budget";
+
+        function openExcelViewerModal() {
+            const searchInput = document.getElementById("excelSearchInput");
+            if (searchInput) searchInput.value = "";
+            activeExcelSheet = "budget";
+            updateExcelSheetTabsUI();
+            renderExcelViewerGrid();
+            document.getElementById("excelViewerModal").classList.remove("hidden");
+        }
+
+        function closeExcelViewerModal() {
+            document.getElementById("excelViewerModal").classList.add("hidden");
+        }
+
+        function switchExcelSheet(sheetKey) {
+            activeExcelSheet = sheetKey;
+            updateExcelSheetTabsUI();
+            renderExcelViewerGrid();
+        }
+
+        function updateExcelSheetTabsUI() {
+            const tabBudget = document.getElementById("excelSheetTab_budget");
+            const tabMap = document.getElementById("excelSheetTab_map");
+            if (!tabBudget || !tabMap) return;
+
+            const activeCls = "px-3.5 py-1 rounded-t-md font-bold bg-white text-[#107c41] border-t-2 border-x border-[#107c41] shadow-sm transition";
+            const inactiveCls = "px-3.5 py-1 rounded-t-md font-medium bg-slate-200 hover:bg-slate-100 text-slate-700 border border-slate-300 transition";
+
+            tabBudget.className = activeExcelSheet === "budget" ? activeCls : inactiveCls;
+            tabMap.className = activeExcelSheet === "map" ? activeCls : inactiveCls;
+        }
+
+        function selectExcelCell(cellRef, textValue) {
+            const refEl = document.getElementById("excelActiveCellRef");
+            const fxEl = document.getElementById("excelFormulaDisplay");
+            if (refEl) refEl.textContent = cellRef;
+            if (fxEl) fxEl.textContent = textValue || "";
+        }
+
+        function renderExcelViewerGrid() {
+            const thead = document.getElementById("excelViewerThead");
+            const tbody = document.getElementById("excelViewerTbody");
+            const metaText = document.getElementById("excelViewerMetaText");
+            const statusBar = document.getElementById("excelStatusBar");
+            const query = (document.getElementById("excelSearchInput")?.value || "").trim().toLowerCase();
+
+            if (!thead || !tbody) return;
+
+            if (metaText) {
+                metaText.textContent = `${budgetData.reportDate || ""} | กรองเฉพาะฟิลด์และข้อมูลที่ตรงกับหน้าเว็บ`;
+            }
+
+            if (activeExcelSheet === "budget") {
+                const headers = [...BUDGET_WEB_COLUMNS];
+                const colLetters = ["A", "B", "C", "D", "E", "F", "G", "H"];
+
+                thead.innerHTML = `
+                    <tr>
+                        <th class="excel-row-num py-1.5"></th>
+                        ${colLetters.map(l => `<th class="excel-col-header py-1 px-2 text-xs">${l}</th>`).join("")}
+                    </tr>
+                    <tr class="bg-[#107c41] text-white font-bold">
+                        <th class="excel-row-num py-2">1</th>
+                        ${headers.map((h, i) => `<th class="py-2 px-2.5 ${i >= 4 && i <= 6 ? 'text-right' : i === 0 || i === 2 || i === 7 ? 'text-center' : 'text-left'} whitespace-nowrap">${escapeHTML(h)}</th>`).join("")}
+                    </tr>
+                `;
+
+                let rowNum = 2;
+                let seq = 1;
+                let totalBud = 0;
+                let totalDisb = 0;
+                let totalRem = 0;
+                let bodyHtml = "";
+
+                const allGroups = [...(budgetData.leftGroups || []), ...(budgetData.rightGroups || [])];
+                allGroups.forEach(g => {
+                    if (!g || !String(g.title || "").trim()) return;
+                    (g.items || []).forEach(it => {
+                        if (!it || !String(it.name || "").trim()) return;
+
+                        const haystack = `${g.title} ${it.job} ${it.name}`.toLowerCase();
+                        if (query && !haystack.includes(query)) return;
+
+                        const bud = Math.max(0, Number(it.budget) || 0);
+                        const disb = Math.max(0, Number(it.disbursed) || 0);
+                        const rem = it.remaining !== undefined && !isNaN(Number(it.remaining))
+                            ? Math.max(0, Number(it.remaining))
+                            : Math.max(0, bud - disb);
+                        const opPct = formatOperationPercent(it);
+
+                        totalBud += bud;
+                        totalDisb += disb;
+                        totalRem += rem;
+
+                        const rIdx = rowNum++;
+                        const rowBg = seq % 2 === 0 ? "bg-slate-50" : "bg-white";
+                        bodyHtml += `
+                            <tr class="${rowBg} hover:bg-emerald-50/80 transition">
+                                <td class="excel-row-num py-1.5">${rIdx}</td>
+                                <td onclick="selectExcelCell('A${rIdx}', '${seq}')" class="py-1.5 px-2 text-center font-semibold text-slate-600 cursor-cell">${seq}</td>
+                                <td onclick="selectExcelCell('B${rIdx}', '${escapeHTML(g.title)}')" class="py-1.5 px-2.5 font-medium text-[#0d2b45] whitespace-nowrap cursor-cell">${escapeHTML(g.title)}</td>
+                                <td onclick="selectExcelCell('C${rIdx}', '${escapeHTML(it.job)}')" class="py-1.5 px-2 text-center font-semibold whitespace-nowrap cursor-cell">${escapeHTML(it.job)}</td>
+                                <td onclick="selectExcelCell('D${rIdx}', '${escapeHTML(it.name)}')" class="py-1.5 px-2.5 text-slate-900 cursor-cell">${escapeHTML(it.name)}</td>
+                                <td onclick="selectExcelCell('E${rIdx}', '${bud}')" class="py-1.5 px-2.5 text-right font-bold text-[#0d2b45] whitespace-nowrap cursor-cell">${formatBaht(bud)}</td>
+                                <td onclick="selectExcelCell('F${rIdx}', '${disb}')" class="py-1.5 px-2.5 text-right font-semibold ${disb > 0 ? 'text-rose-700' : 'text-slate-600'} whitespace-nowrap cursor-cell">${formatBaht(disb)}</td>
+                                <td onclick="selectExcelCell('G${rIdx}', '${rem}')" class="py-1.5 px-2.5 text-right font-bold text-[#135d4b] whitespace-nowrap cursor-cell">${formatBaht(rem)}</td>
+                                <td onclick="selectExcelCell('H${rIdx}', '${escapeHTML(opPct)}')" class="py-1.5 px-2.5 text-center font-bold text-slate-800 whitespace-nowrap cursor-cell">${escapeHTML(opPct)}</td>
+                            </tr>
+                        `;
+                        seq++;
+                    });
+                });
+
+                const overallPct = totalBud > 0 ? ((totalDisb / totalBud) * 100).toFixed(2) + "%" : "0.00%";
+                bodyHtml += `
+                    <tr class="bg-emerald-100/90 font-extrabold text-[#0d2b45]">
+                        <td class="excel-row-num py-2">${rowNum}</td>
+                        <td colspan="4" class="py-2 px-3 text-right">รวมเฉพาะข้อมูลที่ตรงกับหน้าเว็บ (${seq - 1} โครงการ)</td>
+                        <td class="py-2 px-2.5 text-right whitespace-nowrap">${formatBaht(totalBud)}</td>
+                        <td class="py-2 px-2.5 text-right text-rose-700 whitespace-nowrap">${formatBaht(totalDisb)}</td>
+                        <td class="py-2 px-2.5 text-right text-[#135d4b] whitespace-nowrap">${formatBaht(totalRem)}</td>
+                        <td class="py-2 px-2.5 text-center whitespace-nowrap">${overallPct}</td>
+                    </tr>
+                `;
+
+                tbody.innerHTML = bodyHtml;
+                selectExcelCell("A1", headers[0]);
+                if (statusBar) {
+                    statusBar.innerHTML = `
+                        <span>ตรงกับหน้าเว็บ: ${seq - 1} โครงการ</span>
+                        <span>งบประมาณรวม: ${formatBaht(totalBud)} บาท</span>
+                        <span>เบิกจ่าย: ${formatBaht(totalDisb)} บาท (${overallPct})</span>
+                    `;
+                }
+            } else {
+                const headers = [...MAP_WEB_COLUMNS];
+                const colLetters = ["A", "B", "C", "D", "E", "F", "G", "H"];
+
+                thead.innerHTML = `
+                    <tr>
+                        <th class="excel-row-num py-1.5"></th>
+                        ${colLetters.map(l => `<th class="excel-col-header py-1 px-2 text-xs">${l}</th>`).join("")}
+                    </tr>
+                    <tr class="bg-[#107c41] text-white font-bold">
+                        <th class="excel-row-num py-2">1</th>
+                        ${headers.map((h, i) => `<th class="py-2 px-2.5 ${i === 5 ? 'text-right' : i === 0 || i === 1 || i >= 6 ? 'text-center' : 'text-left'} whitespace-nowrap">${escapeHTML(h)}</th>`).join("")}
+                    </tr>
+                `;
+
+                let rowNum = 2;
+                let seq = 1;
+                let sumPinBudget = 0;
+                let bodyHtml = "";
+
+                getMapLocations().forEach(pin => {
+                    const lat = Number(pin.lat);
+                    const lng = Number(pin.lng);
+                    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+                    const haystack = `${pin.category || ""} ${pin.short || ""} ${pin.name || ""} ${pin.address || ""}`.toLowerCase();
+                    if (query && !haystack.includes(query)) return;
+
+                    const bud = Math.max(0, Number(pin.budget) || 0);
+                    sumPinBudget += bud;
+                    const rIdx = rowNum++;
+                    const rowBg = seq % 2 === 0 ? "bg-slate-50" : "bg-white";
+
+                    bodyHtml += `
+                        <tr class="${rowBg} hover:bg-emerald-50/80 transition">
+                            <td class="excel-row-num py-1.5">${rIdx}</td>
+                            <td onclick="selectExcelCell('A${rIdx}', '${seq}')" class="py-1.5 px-2 text-center font-semibold text-slate-600 cursor-cell">${seq}</td>
+                            <td onclick="selectExcelCell('B${rIdx}', '${escapeHTML(pin.category || "-")}')" class="py-1.5 px-2 text-center font-bold text-[#0d2b45] whitespace-nowrap cursor-cell">${escapeHTML(pin.category || "-")}</td>
+                            <td onclick="selectExcelCell('C${rIdx}', '${escapeHTML(pin.short || "-")}')" class="py-1.5 px-2.5 font-semibold whitespace-nowrap cursor-cell">${escapeHTML(pin.short || "-")}</td>
+                            <td onclick="selectExcelCell('D${rIdx}', '${escapeHTML(pin.name || "-")}')" class="py-1.5 px-2.5 cursor-cell">${escapeHTML(pin.name || "-")}</td>
+                            <td onclick="selectExcelCell('E${rIdx}', '${escapeHTML(pin.address || "-")}')" class="py-1.5 px-2.5 text-slate-700 cursor-cell">${escapeHTML(pin.address || "-")}</td>
+                            <td onclick="selectExcelCell('F${rIdx}', '${bud}')" class="py-1.5 px-2.5 text-right font-bold text-[#135d4b] whitespace-nowrap cursor-cell">${formatBaht(bud)}</td>
+                            <td onclick="selectExcelCell('G${rIdx}', '${lat}')" class="py-1.5 px-2 text-center font-mono text-xs cursor-cell">${lat}</td>
+                            <td onclick="selectExcelCell('H${rIdx}', '${lng}')" class="py-1.5 px-2 text-center font-mono text-xs cursor-cell">${lng}</td>
+                        </tr>
+                    `;
+                    seq++;
+                });
+
+                tbody.innerHTML = bodyHtml;
+                selectExcelCell("A1", headers[0]);
+                if (statusBar) {
+                    statusBar.innerHTML = `
+                        <span>ตรงกับหน้าเว็บ: ${seq - 1} พิกัด</span>
+                        <span>งบประมาณรวมตามพิกัด: ${formatBaht(sumPinBudget)} บาท</span>
+                    `;
+                }
+            }
+        }
+
+        // --- MAP MANAGEMENT (GROUPED BY CATEGORY, CLEARS OLD PINS WHEN SWITCHING) ---
+        let map;
+        let currentTileLayer = null;
+        let mapMarkersLayer = null;
+        let activeHighlightCircle = null;
+        let markerInstances = [];
+        let visibleCategoryPins = [];
+
+        const CATEGORY_ORDER = ["จน.", "สบ.1", "สบ.2", "สบ.3", "ชก."];
+
+        function getMapLocations() {
+            return Array.isArray(budgetData.mapLocations) && budgetData.mapLocations.length > 0
+                ? budgetData.mapLocations
+                : defaultMapLocations;
+        }
+
+        function getFilteredLocations(categoryKey = selectedMapCategory) {
+            const allPins = getMapLocations();
+            if (!categoryKey || categoryKey === "ALL") return allPins;
+            return allPins.filter(loc => (loc.category || "ทั่วไป").trim() === categoryKey);
+        }
+
+        function createPinIcon(loc, isHighlighted) {
+            const baseColor = loc.color || '#004282';
+            const iconClass = loc.iconClass || 'fa-droplet';
+            const bgColor = isHighlighted ? '#f59e0b' : baseColor;
+            const ringColor = isHighlighted ? 'rgba(245, 158, 11, 0.45)' : 'rgba(29, 78, 216, 0.25)';
+            const scale = isHighlighted ? 'scale(1.28)' : 'scale(1)';
+            const pulseClass = isHighlighted ? 'animate-ping' : 'hidden';
+            return L.divIcon({
+                className: 'custom-map-pin',
+                html: `
+                    <div style="position:relative; width:34px; height:34px; display:flex; align-items:center; justify-content:center; transform:${scale}; transition:all 0.25s ease;">
+                        <span class="${pulseClass}" style="position:absolute; width:34px; height:34px; border-radius:9999px; background:${ringColor};"></span>
+                        <div style="position:relative; width:28px; height:28px; background:${bgColor}; border:2.5px solid #ffffff; border-radius:9999px; box-shadow:0 4px 10px rgba(0,0,0,0.4); display:flex; align-items:center; justify-content:center; color:#ffffff; font-size:12px;">
+                            <i class="fa-solid ${iconClass}"></i>
+                        </div>
+                    </div>
+                `,
+                iconSize: [34, 34],
+                iconAnchor: [17, 17],
+                popupAnchor: [0, -16]
+            });
+        }
+
+        function highlightMapLocation(index, flyTo = true) {
+            if (!map || !markerInstances[index] || !visibleCategoryPins[index]) return;
+            markerInstances.forEach((m, idx) => {
+                m.setIcon(createPinIcon(visibleCategoryPins[idx], idx === index));
+            });
+
+            document.querySelectorAll('.map-loc-pill').forEach((btn, idx) => {
+                if (idx === index) {
+                    btn.className = 'map-loc-pill px-3 py-1.5 rounded-full text-xs font-bold bg-amber-400 text-[#0d2b45] border border-amber-500 shadow-sm transition cursor-pointer flex items-center gap-1.5';
+                } else {
+                    btn.className = 'map-loc-pill px-3 py-1.5 rounded-full text-xs font-medium bg-white hover:bg-[#e6eff5] text-[#0d2b45] border border-[#9ab0c4] transition cursor-pointer flex items-center gap-1.5';
+                }
+            });
+
+            const loc = visibleCategoryPins[index];
+            if (activeHighlightCircle) {
+                map.removeLayer(activeHighlightCircle);
+                activeHighlightCircle = null;
+            }
+            activeHighlightCircle = L.circle([loc.lat, loc.lng], {
+                radius: 2000, color: '#f59e0b', weight: 3, fillColor: '#fbbf24', fillOpacity: 0.25
+            }).addTo(map);
+
+            if (flyTo) map.flyTo([loc.lat, loc.lng], 12, { duration: 0.7 });
+            markerInstances[index].openPopup();
+        }
+
+        const mapLayers = {
+            osm: L.tileLayer('https://mt1.google.com/vt/lyrs=m&hl=th&x={x}&y={y}&z={z}', { maxZoom: 20 }),
+            satellite: L.tileLayer('https://mt1.google.com/vt/lyrs=y&hl=th&x={x}&y={y}&z={z}', { maxZoom: 20 }),
+            topo: L.tileLayer('https://mt1.google.com/vt/lyrs=p&hl=th&x={x}&y={y}&z={z}', { maxZoom: 20 })
+        };
+
+        function setMapLayer(layerKey) {
+            if (!map) return;
+            if (currentTileLayer) map.removeLayer(currentTileLayer);
+            currentTileLayer = mapLayers[layerKey] || mapLayers.osm;
+            currentTileLayer.addTo(map);
+            if (mapMarkersLayer) mapMarkersLayer.bringToFront();
+
+            const btnOsm = document.getElementById('btnLayerOsm');
+            const btnSat = document.getElementById('btnLayerSat');
+            const btnTopo = document.getElementById('btnLayerTopo');
+            const activeClass = 'px-2.5 py-1 rounded bg-amber-400 text-[#0d2b45] font-bold transition';
+            const inactiveClass = 'px-2.5 py-1 rounded text-sky-200 hover:text-white font-medium transition';
+
+            if (btnOsm && btnSat && btnTopo) {
+                btnOsm.className = layerKey === 'osm' ? activeClass : inactiveClass;
+                btnSat.className = layerKey === 'satellite' ? activeClass : inactiveClass;
+                btnTopo.className = layerKey === 'topo' ? activeClass : inactiveClass;
+            }
+        }
+
+        function renderCategoryTabsAndPins() {
+            const allPins = getMapLocations();
+            const extraCats = [...new Set(allPins.map(p => (p.category || "ทั่วไป").trim()))]
+                .filter(c => !CATEGORY_ORDER.includes(c));
+            const categories = ["ALL", ...CATEGORY_ORDER, ...extraCats];
+
+            const tabsEl = document.getElementById("mapCategoryTabs");
+            if (tabsEl) {
+                tabsEl.innerHTML = categories.map(cat => {
+                    const pinsInCat = cat === "ALL" ? allPins : allPins.filter(p => (p.category || "ทั่วไป").trim() === cat);
+                    const count = pinsInCat.length;
+                    const label = cat === "ALL" ? "ทั้งหมด" : cat;
+                    const isActive = selectedMapCategory === cat;
+                    const btnClass = isActive
+                        ? "px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-400 text-[#0d2b45] shadow border border-amber-300 cursor-pointer transition flex items-center gap-1.5"
+                        : "px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#163d61] hover:bg-[#1e507d] text-white border border-sky-400/30 cursor-pointer transition flex items-center gap-1.5";
+                    return `
+                        <button type="button" onclick="selectMapCategory('${escapeHTML(cat)}')" class="${btnClass}">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <span>${escapeHTML(label)}</span>
+                            <span class="px-1.5 py-0.2 rounded-full text-[10px] ${isActive ? 'bg-[#0d2b45] text-amber-300' : 'bg-[#081b2d] text-sky-200'}">${count}</span>
+                        </button>
+                    `;
+                }).join("");
+            }
+
+            if (mapMarkersLayer) {
+                mapMarkersLayer.clearLayers();
+            }
+            if (activeHighlightCircle && map) {
+                map.removeLayer(activeHighlightCircle);
+                activeHighlightCircle = null;
+            }
+            markerInstances = [];
+            visibleCategoryPins = getFilteredLocations(selectedMapCategory);
+
+            const catBudgetSum = visibleCategoryPins.reduce((s, p) => s + (Number(p.budget) || 0), 0);
+            const summaryEl = document.getElementById("mapActiveCategorySummary");
+            if (summaryEl) {
+                const catName = selectedMapCategory === "ALL" ? "ทุกหมวดหมู่" : `หมวด ${selectedMapCategory}`;
+                summaryEl.innerHTML = `<i class="fa-solid fa-location-crosshairs mr-1"></i>${escapeHTML(catName)}: ${visibleCategoryPins.length} พิกัด | งบ ${formatBaht(catBudgetSum)} บาท`;
+            }
+
+            const pillsContainer = document.getElementById('mapLocationPills');
+            if (pillsContainer) pillsContainer.innerHTML = '';
+
+            const boundsList = [];
+
+            visibleCategoryPins.forEach((loc, idx) => {
+                const lat = Number(loc.lat) || 17.670270;
+                const lng = Number(loc.lng) || 100.168014;
+                boundsList.push([lat, lng]);
+                const mapsLink = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+                const budgetText = loc.budget ? `${formatBaht(loc.budget)} บาท` : "-";
+                const safePinImg = sanitizeImageUrl(loc.image) || "https://placehold.co/300x200/0d2b45/ffffff?text=LOCATION";
+
+                const marker = L.marker([lat, lng], { icon: createPinIcon(loc, false) })
+                    .addTo(mapMarkersLayer)
+                    .bindPopup(`
+                        <div style="font-family:'Prompt',sans-serif; padding:4px 2px; min-width:235px;">
+                            <div style="display:inline-block; background:#0d2b45; color:#fde047; font-size:10px; font-weight:700; padding:2px 8px; border-radius:999px; margin-bottom:4px;">
+                                ผู้รับผิดชอบ: ${escapeHTML(loc.category || "-")}
+                            </div>
+                            <b style="color:#0d2b45; font-size:13px; display:block; margin-bottom:4px;">${escapeHTML(loc.name)}</b>
+                            <div style="font-size:11px; color:#135d4b; font-weight:700; margin-bottom:3px;">
+                                งบประมาณ: ${escapeHTML(budgetText)}
+                            </div>
+                            <div style="font-size:11px; color:#334155; line-height:1.4; margin-bottom:4px;">
+                                <b>ที่ตั้ง:</b> ${escapeHTML(loc.address || "-")}
+                            </div>
+                            <img src="${escapeHTML(safePinImg)}" alt="${escapeHTML(loc.short)}" onerror="this.src='https://placehold.co/300x200/0d2b45/ffffff?text=LOCATION'">
+                            <span style="font-size:11px; color:#475569; display:block; margin-top:4px;">พิกัด GPS: ${lat}, ${lng}</span>
+                            <div style="display:flex; gap:10px; margin-top:6px; font-size:11px; font-weight:600;">
+                                <a href="${escapeHTML(safePinImg)}" target="_blank" rel="noopener noreferrer" style="color:#0284c7; text-decoration:underline;">เปิดลิงก์รูป</a>
+                                <a href="${escapeHTML(mapsLink)}" target="_blank" rel="noopener noreferrer" style="color:#135d4b; text-decoration:underline;">เปิดใน Google Maps</a>
+                            </div>
+                        </div>
+                    `);
+                marker.on('click', () => highlightMapLocation(idx, false));
+                markerInstances.push(marker);
+
+                if (pillsContainer) {
+                    pillsContainer.innerHTML += `
+                        <button type="button" onclick="highlightMapLocation(${idx}, true)" class="map-loc-pill px-3 py-1.5 rounded-full text-xs font-medium bg-white hover:bg-[#e6eff5] text-[#0d2b45] border border-[#9ab0c4] transition cursor-pointer flex items-center gap-1.5">
+                            <span class="px-1.5 py-0.2 rounded bg-[#0d2b45] text-amber-300 text-[10px] font-bold">${escapeHTML(loc.category || "-")}</span>
+                            <i class="fa-solid ${escapeHTML(loc.iconClass || 'fa-droplet')}" style="color:${escapeHTML(loc.color || '#004282')};"></i>
+                            <span>${escapeHTML(loc.short)}</span>
+                        </button>
+                    `;
+                }
+            });
+
+            if (map && boundsList.length > 0) {
+                if (boundsList.length === 1) {
+                    map.setView(boundsList[0], 12);
+                } else {
+                    map.fitBounds(boundsList, { padding: [35, 35], maxZoom: 13 });
+                }
+            }
+        }
+
+        function selectMapCategory(categoryKey) {
+            selectedMapCategory = categoryKey;
+            renderCategoryTabsAndPins();
+        }
+
+        function initMap() {
+            if (map) {
+                map.remove();
+                map = null;
+            }
+            map = L.map('uttaraditMap').setView([17.6205, 100.0991], 10);
+            currentTileLayer = mapLayers.osm;
+            currentTileLayer.addTo(map);
+            mapMarkersLayer = L.layerGroup().addTo(map);
+
+            renderCategoryTabsAndPins();
+            setTimeout(() => map && map.invalidateSize(), 200);
+        }
+
+        // --- EXCEL EXPORT & IMPORT (ดึงเฉพาะข้อมูลที่ตรงกับหน้าเว็บ) ---
+        function downloadExcelTemplate() {
+            const rows = [
+                ["วันที่อัปเดต", budgetData.reportDate, "", "", "", "", ""],
+                ["กลุ่ม", "งาน", "ชื่อโครงการ", "งบประมาณ (บาท)", "เบิกจ่ายสะสม (บาท)", "ยอดคงเหลือ (บาท)", "%การดำเนินงาน"]
+            ];
+            [...(budgetData.leftGroups || []), ...(budgetData.rightGroups || [])].forEach(g => {
+                (g.items || []).forEach(it => {
+                    rows.push([
+                        g.title,
+                        it.job,
+                        it.name,
+                        it.budget,
+                        it.disbursed,
+                        it.remaining,
+                        formatOperationPercent(it)
+                    ]);
+                });
+            });
+            const ws = XLSX.utils.aoa_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "งบประมาณ_2570");
+            XLSX.writeFile(wb, "สรุปงบประมาณรายโครงการ_ปี2570_อุตรดิตถ์.xlsx");
+        }
+
+        async function handleFileUpload(event) {
+            const file = event.target.files[0];
+            event.target.value = "";
+            if (!file) return;
+
+            if (!isAdminAuthenticated()) {
+                openAdminLoginModal();
+                showToast("เฉพาะแอดมินเท่านั้นที่สามารถนำเข้าข้อมูล Excel ได้", "warn");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: "array" });
+                    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+                    if (jsonData.length > 1) {
+                        const allGroups = [...(budgetData.leftGroups || []), ...(budgetData.rightGroups || [])];
+                        let matchedCount = 0;
+                        let skippedCount = 0;
+
+                        jsonData.slice(2).forEach(r => {
+                            if (!Array.isArray(r) || r.length < 3) return;
+                            const rawGroup = String(r[0] || "").trim();
+                            const rawJob = String(r[1] || "").trim();
+                            const projName = String(r[2] || "").trim();
+                            if (!projName) return;
+
+                            const budVal = r[3];
+                            const disbVal = r[4];
+                            const remVal = r[5];
+                            const opRaw = String(r[6] || "").replace("%", "").trim();
+
+                            let matchedItem = null;
+                            for (const g of allGroups) {
+                                const found = (g.items || []).find(it => isMatchingWebProjectItem(it, rawGroup, projName, rawJob));
+                                if (found) {
+                                    matchedItem = found;
+                                    break;
+                                }
+                            }
+
+                            if (!matchedItem) {
+                                skippedCount++;
+                                return;
+                            }
+
+                            matchedCount++;
+                            if (budVal !== "" && !isNaN(parseFloat(budVal))) {
+                                matchedItem.budget = Math.max(0, parseFloat(budVal));
+                            }
+                            if (disbVal !== "" && !isNaN(parseFloat(disbVal))) {
+                                matchedItem.disbursed = Math.max(0, parseFloat(disbVal));
+                            }
+                            if (remVal !== "" && !isNaN(parseFloat(remVal))) {
+                                matchedItem.remaining = Math.max(0, parseFloat(remVal));
+                            } else {
+                                matchedItem.remaining = Math.max(0, matchedItem.budget - matchedItem.disbursed);
+                            }
+                            if (opRaw !== "" && !isNaN(parseFloat(opRaw))) {
+                                matchedItem.opPctValue = parseFloat(opRaw);
+                            } else {
+                                matchedItem.opPctValue = matchedItem.budget > 0 ? (matchedItem.disbursed / matchedItem.budget) * 100 : 0;
+                            }
+                            matchedItem.remPctText = "";
+                            matchedItem.disbPctText = "";
+                        });
+
+                        if (matchedCount === 0) {
+                            showToast("ไม่พบรายการในไฟล์ Excel ที่ตรงกับโครงการบนหน้าเว็บ จึงไม่ได้ดึงข้อมูลเข้ามา", "warn");
+                            return;
+                        }
+
+                        recalculateGroupsSummary();
+                        await saveToCloud();
+                        renderDashboard();
+                        showToast(`ดึงเฉพาะข้อมูลที่ตรงกับหน้าเว็บสำเร็จ (${matchedCount} รายการ / ข้ามที่ไม่ตรง ${skippedCount} แถว)`);
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert("ไม่สามารถอ่านไฟล์ Excel นี้ได้");
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // --- FULL-PAGE LIVE DATA EDITOR ---
+        let editorDraft = null;
+
+        function switchEditorTab(tabKey) {
+            document.querySelectorAll(".ed-tab-panel").forEach(p => p.classList.add("hidden"));
+            document.querySelectorAll(".ed-tab-btn").forEach(b => {
+                b.className = "ed-tab-btn px-3 py-1.5 rounded-lg bg-[#163d61] text-white hover:bg-[#1e507d] font-medium transition";
+            });
+            const activePanel = document.getElementById(`edTabPanel_${tabKey}`);
+            const activeBtn = document.getElementById(`edTabBtn_${tabKey}`);
+            if (activePanel) activePanel.classList.remove("hidden");
+            if (activeBtn) activeBtn.className = "ed-tab-btn px-3 py-1.5 rounded-lg bg-amber-400 text-[#0d2b45] font-bold transition";
+        }
+
+        function syncDraftFromInputs() {
+            if (!editorDraft) return;
+
+            editorDraft.pageMeta.mainTitle = document.getElementById("edMainTitle").value.trim() || defaultBudgetData.pageMeta.mainTitle;
+            editorDraft.pageMeta.subTitle = document.getElementById("edSubTitle").value.trim() || defaultBudgetData.pageMeta.subTitle;
+            editorDraft.pageMeta.bannerCaption = document.getElementById("edBannerCaption").value.trim();
+            editorDraft.pageMeta.bannerImage = document.getElementById("edBannerImage").value.trim();
+            editorDraft.pageMeta.rightSummaryLabel = document.getElementById("edRightSummaryLabel").value.trim();
+            editorDraft.pageMeta.bottomSummaryTitle = document.getElementById("edBottomSummaryTitle").value.trim();
+            editorDraft.pageMeta.bottomSummarySub = document.getElementById("edBottomSummarySub").value.trim();
+            editorDraft.pageMeta.mapTitle = document.getElementById("edMapTitle").value.trim();
+            editorDraft.pageMeta.footerNote = document.getElementById("edFooterNote").value.trim();
+            editorDraft.pageMeta.footerSlogan = document.getElementById("edFooterSlogan").value.trim();
+            editorDraft.pageMeta.colJob = document.getElementById("edColJob").value.trim() || defaultBudgetData.pageMeta.colJob;
+            editorDraft.pageMeta.colName = document.getElementById("edColName").value.trim() || defaultBudgetData.pageMeta.colName;
+            editorDraft.pageMeta.colBudget = document.getElementById("edColBudget").value.trim() || defaultBudgetData.pageMeta.colBudget;
+            editorDraft.pageMeta.colDisb = document.getElementById("edColDisb").value.trim() || defaultBudgetData.pageMeta.colDisb;
+            editorDraft.pageMeta.colDisbSub = document.getElementById("edColDisbSub").value.trim() || defaultBudgetData.pageMeta.colDisbSub;
+            editorDraft.pageMeta.colRem = document.getElementById("edColRem").value.trim() || defaultBudgetData.pageMeta.colRem;
+            editorDraft.pageMeta.colRemSub = document.getElementById("edColRemSub").value.trim() || defaultBudgetData.pageMeta.colRemSub;
+            editorDraft.pageMeta.colOp = document.getElementById("edColOp").value.trim() || defaultBudgetData.pageMeta.colOp;
+            editorDraft.rawDateInput = document.getElementById("edReportDate").value.trim();
+
+            ["left", "right"].forEach(side => {
+                const container = document.getElementById(side === "left" ? "editorLeftGroupsList" : "editorRightGroupsList");
+                const newGroups = [];
+                container.querySelectorAll(".ed-group-card").forEach(card => {
+                    const title = card.querySelector(".ed-group-title").value.trim() || "กลุ่มงานใหม่";
+                    const summaryLabel = card.querySelector(".ed-group-sum-label").value.trim() || "รวม";
+                    const sumOpRaw = card.querySelector(".ed-group-op-pct").value.trim();
+                    const summaryOpPctValue = sumOpRaw !== "" && !isNaN(parseFloat(sumOpRaw)) ? parseFloat(sumOpRaw) : null;
+
+                    const items = [];
+                    card.querySelectorAll(".ed-item-row").forEach(row => {
+                        const job = row.querySelector(".ed-item-job").value.trim() || "งาน";
+                        const name = row.querySelector(".ed-item-name").value.trim();
+                        const budget = Math.max(0, parseFloat(row.querySelector(".ed-item-budget").value) || 0);
+                        const disbursed = Math.max(0, parseFloat(row.querySelector(".ed-item-disbursed").value) || 0);
+                        const remaining = Math.max(0, parseFloat(row.querySelector(".ed-item-remaining").value) || 0);
+                        const opRaw = row.querySelector(".ed-item-op-pct").value.trim();
+                        const opPctValue = opRaw !== "" && !isNaN(parseFloat(opRaw))
+                            ? parseFloat(opRaw)
+                            : (budget > 0 ? Number(((disbursed / budget) * 100).toFixed(2)) : 0);
+
+                        let images = [];
+                        try {
+                            images = JSON.parse(decodeURIComponent(row.dataset.images || "%5B%5D"));
+                        } catch (_) {
+                            images = [];
+                        }
+                        const image = images[0] || "";
+                        let imageDates = [];
+                        try {
+                            imageDates = JSON.parse(decodeURIComponent(row.dataset.imagedates || "%5B%5D"));
+                        } catch (_) {
+                            imageDates = [];
+                        }
+
+                        if (name !== "") {
+                            items.push({
+                                job,
+                                name,
+                                budget,
+                                disbursed,
+                                remaining,
+                                opPctValue,
+                                images,
+                                imageDates,
+                                image,
+                                remPctText: "",
+                                disbPctText: ""
+                            });
+                        }
+                    });
+                    newGroups.push({
+                        id: card.dataset.gid || ("grp_" + Date.now()),
+                        title,
+                        summaryLabel,
+                        items,
+                        summaryBudget: 0,
+                        summaryDisbursed: 0,
+                        summaryRemaining: 0,
+                        summaryRemPctText: "",
+                        summaryOpPctValue
+                    });
+                });
+                if (side === "left") editorDraft.leftGroups = newGroups;
+                else editorDraft.rightGroups = newGroups;
+            });
+
+            const mapContainer = document.getElementById("editorMapPinsList");
+            const newPins = [];
+            mapContainer.querySelectorAll(".ed-pin-card").forEach(card => {
+                const category = card.querySelector(".ed-pin-category").value.trim() || "จน.";
+                const short = card.querySelector(".ed-pin-short").value.trim();
+                const name = card.querySelector(".ed-pin-name").value.trim() || short;
+                const address = card.querySelector(".ed-pin-address").value.trim();
+                const budget = Math.max(0, parseFloat(card.querySelector(".ed-pin-budget").value) || 0);
+                const lat = parseFloat(card.querySelector(".ed-pin-lat").value) || 17.670270;
+                const lng = parseFloat(card.querySelector(".ed-pin-lng").value) || 100.168014;
+                const color = card.querySelector(".ed-pin-color").value || "#004282";
+                const iconClass = card.querySelector(".ed-pin-icon").value || "fa-droplet";
+                const image = card.querySelector(".ed-pin-image").value.trim();
+                if (short !== "" || name !== "") {
+                    newPins.push({ category, name, short: short || name, address, budget, lat, lng, color, iconClass, image });
+                }
+            });
+            editorDraft.mapLocations = newPins;
+        }
+
+        function renderEditorGroupsSide(side) {
+            const container = document.getElementById(side === "left" ? "editorLeftGroupsList" : "editorRightGroupsList");
+            const groups = side === "left" ? editorDraft.leftGroups : editorDraft.rightGroups;
+            container.innerHTML = "";
+
+            groups.forEach((g, gIdx) => {
+                let rowsHtml = "";
+                (g.items || []).forEach((it, iIdx) => {
+                    const opVal = getOperationPercentValue(it);
+                    const imgs = getItemImages(it);
+                    const imgBadge = imgs.length > 0 ? `<span class="text-[10px] text-emerald-700 font-bold ml-1"><i class="fa-solid fa-image"></i> ${imgs.length} รูป</span>` : "";
+                    const encodedImgs = encodeURIComponent(JSON.stringify(imgs));
+                    const encodedImgDates = encodeURIComponent(JSON.stringify(getItemImageDates(it)));
+                    rowsHtml += `
+                        <div class="ed-item-row grid grid-cols-12 gap-1.5 items-center bg-[#f4f8fb] p-2 rounded-lg border border-slate-200 text-xs" data-images="${encodedImgs}" data-imagedates="${encodedImgDates}">
+                            <div class="col-span-2 sm:col-span-1">
+                                <label class="text-[10px] text-slate-500 block">งาน</label>
+                                <input type="text" value="${escapeHTML(it.job)}" class="ed-item-job w-full p-1.5 border rounded font-bold text-center">
+                            </div>
+                            <div class="col-span-10 sm:col-span-4">
+                                <label class="text-[10px] text-slate-500 block">ชื่อโครงการ / รายละเอียด ${imgBadge}</label>
+                                <input type="text" value="${escapeHTML(it.name)}" class="ed-item-name w-full p-1.5 border rounded font-medium">
+                            </div>
+                            <div class="col-span-4 sm:col-span-2">
+                                <label class="text-[10px] text-slate-500 block">งบประมาณ</label>
+                                <input type="number" step="0.01" value="${it.budget}" oninput="autoCalcRemainingRow(this, true)" class="ed-item-budget w-full p-1.5 border rounded font-bold text-right">
+                            </div>
+                            <div class="col-span-4 sm:col-span-2">
+                                <label class="text-[10px] text-slate-500 block">เบิกจ่ายสะสม</label>
+                                <input type="number" step="0.01" value="${it.disbursed}" oninput="autoCalcRemainingRow(this, true)" class="ed-item-disbursed w-full p-1.5 border rounded font-semibold text-right text-rose-700">
+                            </div>
+                            <div class="col-span-4 sm:col-span-1">
+                                <label class="text-[10px] text-slate-500 block">คงเหลือ</label>
+                                <input type="number" step="0.01" value="${it.remaining}" class="ed-item-remaining w-full p-1.5 border rounded font-bold text-right text-emerald-800">
+                            </div>
+                            <div class="col-span-10 sm:col-span-1">
+                                <label class="text-[10px] font-bold text-[#135d4b] block">%การดำเนินงาน</label>
+                                <div class="relative flex items-center">
+                                    <input type="number" step="0.01" value="${Number(opVal).toFixed(2)}" class="ed-item-op-pct w-full p-1.5 pr-4 border border-emerald-400 bg-emerald-50/60 rounded font-extrabold text-right text-[#135d4b]">
+                                    <span class="text-[10px] font-bold text-[#135d4b] ml-0.5">%</span>
+                                </div>
+                            </div>
+                            <div class="col-span-2 sm:col-span-1 text-center pt-3">
+                                <button type="button" onclick="removeEditorItem('${side}', ${gIdx}, ${iIdx})" class="text-rose-600 hover:text-rose-800 p-1" title="ลบงานนี้">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                const groupOpInputVal = (g.summaryOpPctValue !== undefined && g.summaryOpPctValue !== null && g.summaryOpPctValue !== "")
+                    ? Number(g.summaryOpPctValue).toFixed(2)
+                    : "";
+
+                container.innerHTML += `
+                    <div class="ed-group-card bg-white p-3.5 rounded-xl border-2 border-[#4880b0] space-y-2.5 shadow-sm" data-gid="${escapeHTML(g.id)}">
+                        <div class="grid grid-cols-12 gap-2 items-center bg-[#e6eff5] p-2.5 rounded-lg border border-[#9ab0c4]">
+                            <div class="col-span-12 sm:col-span-5">
+                                <label class="text-[10px] font-bold text-[#0d2b45] block">ชื่อหัวข้อกลุ่มงาน</label>
+                                <input type="text" value="${escapeHTML(g.title)}" class="ed-group-title w-full p-1.5 border rounded font-bold text-[#0d2b45]">
+                            </div>
+                            <div class="col-span-6 sm:col-span-3">
+                                <label class="text-[10px] font-bold text-[#0d2b45] block">ข้อความแถวสรุปรวม</label>
+                                <input type="text" value="${escapeHTML(g.summaryLabel)}" class="ed-group-sum-label w-full p-1.5 border rounded font-bold">
+                            </div>
+                            <div class="col-span-6 sm:col-span-2">
+                                <label class="text-[10px] font-bold text-[#135d4b] block">%การดำเนินงานรวมกลุ่ม (ว่าง=อัตโนมัติ)</label>
+                                <input type="number" step="0.01" value="${groupOpInputVal}" placeholder="อัตโนมัติ" class="ed-group-op-pct w-full p-1.5 border border-emerald-400 bg-white rounded font-bold text-right text-[#135d4b]">
+                            </div>
+                            <div class="col-span-12 sm:col-span-2 flex justify-end gap-1 sm:pt-3">
+                                <button type="button" onclick="addEditorItem('${side}', ${gIdx})" class="bg-[#135d4b] hover:bg-[#197a63] text-white text-[11px] font-bold px-2 py-1.5 rounded" title="เพิ่มโครงการในกลุ่มนี้">
+                                    <i class="fa-solid fa-plus"></i> เพิ่มงาน
+                                </button>
+                                <button type="button" onclick="removeEditorGroup('${side}', ${gIdx})" class="bg-rose-700 hover:bg-rose-600 text-white text-[11px] px-2 py-1.5 rounded" title="ลบทั้งกลุ่มนี้">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">${rowsHtml}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function autoCalcRemainingRow(inputEl, updateOpPct = false) {
+            const row = inputEl.closest(".ed-item-row");
+            if (!row) return;
+            const b = parseFloat(row.querySelector(".ed-item-budget").value) || 0;
+            const d = parseFloat(row.querySelector(".ed-item-disbursed").value) || 0;
+            row.querySelector(".ed-item-remaining").value = Math.max(0, b - d).toFixed(2).replace(/\.00$/, "");
+            if (updateOpPct) {
+                const opInput = row.querySelector(".ed-item-op-pct");
+                if (opInput) {
+                    const pct = b > 0 ? (d / b) * 100 : 0;
+                    opInput.value = pct.toFixed(2);
+                }
+            }
+        }
+
+        function addEditorGroup(side) {
+            syncDraftFromInputs();
+            const list = side === "left" ? editorDraft.leftGroups : editorDraft.rightGroups;
+            list.push({
+                id: "grp_" + Date.now(),
+                title: "กลุ่มงานใหม่ (ระบุชื่อฝ่าย/กลุ่ม)",
+                summaryLabel: "รวมกลุ่มใหม่",
+                items: [{ job: "งาน 1", name: "ระบุชื่อโครงการใหม่", budget: 0, disbursed: 0, remaining: 0, opPctValue: 0, images: [], image: "" }],
+                summaryBudget: 0,
+                summaryDisbursed: 0,
+                summaryRemaining: 0,
+                summaryOpPctValue: null
+            });
+            renderEditorGroupsSide(side);
+        }
+
+        function removeEditorGroup(side, gIdx) {
+            if (!confirm("ต้องการลบกลุ่มงานนี้ทั้งหมดใช่หรือไม่?")) return;
+            syncDraftFromInputs();
+            const list = side === "left" ? editorDraft.leftGroups : editorDraft.rightGroups;
+            list.splice(gIdx, 1);
+            renderEditorGroupsSide(side);
+        }
+
+        function addEditorItem(side, gIdx) {
+            syncDraftFromInputs();
+            const list = side === "left" ? editorDraft.leftGroups : editorDraft.rightGroups;
+            const nextNum = (list[gIdx].items || []).length + 1;
+            list[gIdx].items.push({
+                job: `งาน ${nextNum}`,
+                name: "ระบุชื่อโครงการ",
+                budget: 0,
+                disbursed: 0,
+                remaining: 0,
+                opPctValue: 0,
+                images: [],
+                image: ""
+            });
+            renderEditorGroupsSide(side);
+        }
+
+        function removeEditorItem(side, gIdx, iIdx) {
+            syncDraftFromInputs();
+            const list = side === "left" ? editorDraft.leftGroups : editorDraft.rightGroups;
+            list[gIdx].items.splice(iIdx, 1);
+            renderEditorGroupsSide(side);
+        }
+
+        function renderEditorMapPins() {
+            const container = document.getElementById("editorMapPinsList");
+            container.innerHTML = "";
+            (editorDraft.mapLocations || []).forEach((pin, idx) => {
+                const cat = pin.category || "จน.";
+                container.innerHTML += `
+                    <div class="ed-pin-card bg-white p-3.5 rounded-xl border border-[#9ab0c4] space-y-2 text-xs shadow-sm">
+                        <div class="flex items-center justify-between border-b pb-1">
+                            <span class="font-bold text-[#0d2b45]">หมุดที่ ${idx + 1} [${escapeHTML(cat)}]: ${escapeHTML(pin.short)}</span>
+                            <button type="button" onclick="removeEditorMapPin(${idx})" class="text-rose-600 hover:text-rose-800 font-semibold">
+                                <i class="fa-solid fa-trash mr-1"></i>ลบหมุดนี้
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <div class="sm:col-span-2">
+                                <label class="text-[10px] font-bold text-[#135d4b] block">หมวดหมู่ (ผู้รับผิดชอบ)</label>
+                                <select class="ed-pin-category w-full p-1.5 border border-emerald-400 rounded font-bold">
+                                    <option value="จน." ${cat === 'จน.' ? 'selected' : ''}>จน.</option>
+                                    <option value="สบ.1" ${cat === 'สบ.1' ? 'selected' : ''}>สบ.1</option>
+                                    <option value="สบ.2" ${cat === 'สบ.2' ? 'selected' : ''}>สบ.2</option>
+                                    <option value="สบ.3" ${cat === 'สบ.3' ? 'selected' : ''}>สบ.3</option>
+                                    <option value="ชก." ${cat === 'ชก.' ? 'selected' : ''}>ชก.</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-3">
+                                <label class="text-[10px] font-bold text-slate-600 block">ชื่อปุ่มลัด</label>
+                                <input type="text" value="${escapeHTML(pin.short)}" class="ed-pin-short w-full p-1.5 border rounded font-bold">
+                            </div>
+                            <div class="sm:col-span-3">
+                                <label class="text-[10px] font-bold text-slate-600 block">งบประมาณ (บาท)</label>
+                                <input type="number" step="0.01" value="${pin.budget || 0}" class="ed-pin-budget w-full p-1.5 border rounded font-bold text-right">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="text-[10px] font-bold text-slate-600 block">สีหมุด</label>
+                                <input type="color" value="${escapeHTML(pin.color || '#004282')}" class="ed-pin-color w-full h-8 p-0.5 border rounded cursor-pointer">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="text-[10px] font-bold text-slate-600 block">ไอคอน</label>
+                                <select class="ed-pin-icon w-full p-1.5 border rounded">
+                                    <option value="fa-droplet" ${pin.iconClass === 'fa-droplet' ? 'selected' : ''}>หยดน้ำ (อ่าง/เขื่อน)</option>
+                                    <option value="fa-water" ${pin.iconClass === 'fa-water' ? 'selected' : ''}>คลอง/ฝาย/สูบน้ำ</option>
+                                    <option value="fa-building" ${pin.iconClass === 'fa-building' ? 'selected' : ''}>อาคารสำนักงาน</option>
+                                    <option value="fa-gears" ${pin.iconClass === 'fa-gears' ? 'selected' : ''}>เครื่องกว้าน/ช่างกล</option>
+                                    <option value="fa-location-dot" ${pin.iconClass === 'fa-location-dot' ? 'selected' : ''}>หมุดทั่วไป</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-6">
+                                <label class="text-[10px] font-bold text-slate-600 block">ชื่อแผนงานเต็มบนป๊อปอัป</label>
+                                <input type="text" value="${escapeHTML(pin.name)}" class="ed-pin-name w-full p-1.5 border rounded">
+                            </div>
+                            <div class="sm:col-span-6">
+                                <label class="text-[10px] font-bold text-slate-600 block">ที่ตั้ง / ตำบล / อำเภอ</label>
+                                <input type="text" value="${escapeHTML(pin.address || '')}" class="ed-pin-address w-full p-1.5 border rounded">
+                            </div>
+                            <div class="sm:col-span-3">
+                                <label class="text-[10px] font-bold text-slate-600 block">ละติจูด (Latitude)</label>
+                                <input type="number" step="0.000001" value="${pin.lat}" class="ed-pin-lat w-full p-1.5 border rounded font-mono">
+                            </div>
+                            <div class="sm:col-span-3">
+                                <label class="text-[10px] font-bold text-slate-600 block">ลองจิจูด (Longitude)</label>
+                                <input type="number" step="0.000001" value="${pin.lng}" class="ed-pin-lng w-full p-1.5 border rounded font-mono">
+                            </div>
+                            <div class="sm:col-span-6">
+                                <label class="text-[10px] font-bold text-slate-600 block">ลิงก์รูปภาพสถานที่ (Image URL)</label>
+                                <input type="url" value="${escapeHTML(pin.image || '')}" class="ed-pin-image w-full p-1.5 border rounded">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function addEditorMapPin() {
+            syncDraftFromInputs();
+            const defaultCat = selectedMapCategory !== "ALL" ? selectedMapCategory : "จน.";
+            editorDraft.mapLocations.push({
+                category: defaultCat,
+                name: "จุดโครงการชลประทานใหม่ - จ.อุตรดิตถ์",
+                short: "จุดโครงการใหม่",
+                address: "ต.งิ้วงาม อ.เมือง จ.อุตรดิตถ์ 53000",
+                budget: 0,
+                lat: 17.670270,
+                lng: 100.168014,
+                color: "#135d4b",
+                iconClass: "fa-water",
+                image: ""
+            });
+            renderEditorMapPins();
+        }
+
+        function removeEditorMapPin(idx) {
+            syncDraftFromInputs();
+            editorDraft.mapLocations.splice(idx, 1);
+            renderEditorMapPins();
+        }
+
+        function openDataEditorModal(initialTab = "general", focusGroupIndex = null) {
+            requireAdmin(() => {
+                editorDraft = JSON.parse(JSON.stringify(budgetData));
+                editorDraft.rawDateInput = budgetData.reportDate || defaultBudgetData.reportDate;
+
+                const meta = editorDraft.pageMeta;
+                document.getElementById("edMainTitle").value = meta.mainTitle || "";
+                document.getElementById("edSubTitle").value = meta.subTitle || "";
+                document.getElementById("edReportDate").value = editorDraft.rawDateInput;
+                document.getElementById("edBannerCaption").value = meta.bannerCaption || "";
+                document.getElementById("edBannerImage").value = meta.bannerImage || "";
+                document.getElementById("edRightSummaryLabel").value = meta.rightSummaryLabel || "";
+                document.getElementById("edBottomSummaryTitle").value = meta.bottomSummaryTitle || "";
+                document.getElementById("edBottomSummarySub").value = meta.bottomSummarySub || "";
+                document.getElementById("edMapTitle").value = meta.mapTitle || "";
+                document.getElementById("edFooterNote").value = meta.footerNote || "";
+                document.getElementById("edFooterSlogan").value = meta.footerSlogan || "";
+                document.getElementById("edColJob").value = meta.colJob || defaultBudgetData.pageMeta.colJob;
+                document.getElementById("edColName").value = meta.colName || defaultBudgetData.pageMeta.colName;
+                document.getElementById("edColBudget").value = meta.colBudget || defaultBudgetData.pageMeta.colBudget;
+                document.getElementById("edColDisb").value = meta.colDisb || defaultBudgetData.pageMeta.colDisb;
+                document.getElementById("edColDisbSub").value = meta.colDisbSub || defaultBudgetData.pageMeta.colDisbSub;
+                document.getElementById("edColRem").value = meta.colRem || defaultBudgetData.pageMeta.colRem;
+                document.getElementById("edColRemSub").value = meta.colRemSub || defaultBudgetData.pageMeta.colRemSub;
+                document.getElementById("edColOp").value = meta.colOp || defaultBudgetData.pageMeta.colOp;
+
+                renderEditorGroupsSide("left");
+                renderEditorGroupsSide("right");
+                renderEditorMapPins();
+
+                switchEditorTab(initialTab);
+                document.getElementById("dataEditorModal").classList.remove("hidden");
+                document.getElementById("modalScrollBody").scrollTop = 0;
+
+                if (focusGroupIndex !== null && (initialTab === "left" || initialTab === "right")) {
+                    setTimeout(() => {
+                        const container = document.getElementById(initialTab === "left" ? "editorLeftGroupsList" : "editorRightGroupsList");
+                        const cards = container.querySelectorAll(".ed-group-card");
+                        if (cards[focusGroupIndex]) {
+                            cards[focusGroupIndex].scrollIntoView({ behavior: "smooth", block: "start" });
+                        }
+                    }, 80);
+                }
+            });
+        }
+
+        function closeDataEditorModal() {
+            document.getElementById("dataEditorModal").classList.add("hidden");
+            editorDraft = null;
+        }
+
+        function recalculateGroupsSummary() {
+            [...(budgetData.leftGroups || []), ...(budgetData.rightGroups || [])].forEach(g => {
+                let bSum = 0, dSum = 0, rSum = 0;
+                (g.items || []).forEach(it => {
+                    bSum += Number(it.budget) || 0;
+                    dSum += Number(it.disbursed) || 0;
+                    rSum += Number(it.remaining) || 0;
+                });
+                g.summaryBudget = bSum;
+                g.summaryDisbursed = dSum;
+                g.summaryRemaining = rSum;
+                g.summaryRemPctText = computePctLabel(rSum, bSum, "");
+            });
+        }
+
+        async function saveModalDataChanges() {
+            if (!isAdminAuthenticated()) {
+                closeDataEditorModal();
+                openAdminLoginModal();
+                return;
+            }
+
+            syncDraftFromInputs();
+
+            budgetData.pageMeta = sanitizePageMeta(editorDraft.pageMeta);
+            budgetData.leftGroups = editorDraft.leftGroups;
+            budgetData.rightGroups = editorDraft.rightGroups;
+            budgetData.mapLocations = editorDraft.mapLocations;
+
+            isManualDate = true;
+            budgetData.reportDate = editorDraft.rawDateInput || budgetData.reportDate || defaultBudgetData.reportDate;
+
+            recalculateGroupsSummary();
+            await saveToCloud();
+            renderDashboard();
+            closeDataEditorModal();
+            showToast("บันทึกการแก้ไขข้อมูลทั้งหน้าเว็บเรียบร้อยแล้ว!");
+        }
+
+        function showToast(msg, type = "success") {
+            const toast = document.createElement('div');
+            const colorClass = type === "warn" ? "bg-amber-600 text-white" : "bg-[#135d4b] text-white border border-emerald-400/50";
+            const iconClass = type === "warn" ? "fa-triangle-exclamation" : "fa-circle-check";
+            toast.className = `fixed bottom-5 right-5 ${colorClass} px-4 py-2.5 rounded-xl shadow-2xl font-medium text-sm flex items-center space-x-2 z-50`;
+            toast.innerHTML = `<i class="fa-solid ${iconClass} text-amber-300"></i> <span>${escapeHTML(msg)}</span>`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2800);
+        }
+
+        window.onload = function() {
+            applyAdminPermissionsUI();
+            loadSharedDashboardData();
+        };
+    </script>
+</body>
+</html>
